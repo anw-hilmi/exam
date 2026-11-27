@@ -1,0 +1,56 @@
+import { useEffect, useRef } from 'react';
+
+export default function QrScannerBox({
+  elementId,
+  helperText,
+  onScanSuccess,
+  onScanError,
+  scannerReady,
+}) {
+  const scannerRef = useRef(null);
+
+  useEffect(() => {
+    if (!scannerReady || !window.Html5Qrcode) return;
+
+    let isMounted = true;
+    const html5QrCode = new window.Html5Qrcode(elementId);
+    scannerRef.current = html5QrCode;
+
+    html5QrCode
+      .start(
+        { facingMode: 'environment' },
+        { fps: 10, qrbox: { width: 210, height: 210 } },
+        (decodedText) => {
+          if (isMounted) {
+            onScanSuccess(decodedText);
+          }
+        },
+        () => {}
+      )
+      .catch(() => {
+        if (isMounted && onScanError) {
+          onScanError();
+        }
+      });
+
+    return () => {
+      isMounted = false;
+      if (scannerRef.current) {
+        scannerRef.current
+          .stop()
+          .then(() => scannerRef.current?.clear())
+          .catch(() => {});
+      }
+    };
+  }, [elementId, scannerReady, onScanSuccess, onScanError]);
+
+  return (
+    <div className="p-3 bg-slate-950 rounded-xl border border-slate-800 mt-3">
+      <div
+        id={elementId}
+        className="w-full overflow-hidden rounded-lg [&_video]:rounded-xl [&_video]:object-cover"
+      />
+      <p className="text-xs text-slate-300 text-center mt-2">{helperText}</p>
+    </div>
+  );
+}
