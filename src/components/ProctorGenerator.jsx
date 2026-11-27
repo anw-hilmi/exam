@@ -1,40 +1,33 @@
-import { useState } from 'react';
-import { Link2, Check, Copy } from 'lucide-react';
-import QrCodeDisplay from './QrCodeDisplay';
-import { normalizeGoogleFormUrl, copyToClipboard } from '../utils/examHelpers';
+import { useState } from "react";
+import { Link2, Check, Copy } from "lucide-react";
+import QrCodeDisplay from "./QrCodeDisplay";
+import { normalizeGoogleFormUrl, copyToClipboard } from "../utils/examHelpers";
 
-export default function ProctorGenerator({ qrLibReady, onLogout, showToast }) {
-  const [rawUrl, setRawUrl] = useState('');
-  const [token, setToken] = useState('');
-  const [pin, setPin] = useState('123456');
+export default function ProctorGenerator({ onLogout, showToast }) {
+  const [rawUrl, setRawUrl] = useState("");
+  const [token, setToken] = useState("");
+  const [pin, setPin] = useState("123456");
   const [generatedData, setGeneratedData] = useState(null);
   const [copiedLink, setCopiedLink] = useState(false);
 
   const handleGenerate = (e) => {
     e.preventDefault();
     if (!rawUrl.trim()) {
-      showToast('Masukkan Link Google Form terlebih dahulu.', 'error');
+      showToast("Masukkan Link Google Form terlebih dahulu.", "error");
       return;
     }
 
     const formattedUrl = normalizeGoogleFormUrl(rawUrl);
     if (!formattedUrl) {
-      showToast('Link Google Form tidak valid.', 'error');
+      showToast("Link Google Form tidak valid.", "error");
       return;
     }
 
-    const activePin = pin.trim() || '123456';
+    const activePin = pin.trim() || "123456";
     const activeToken = token.trim();
 
-    const examPayload = JSON.stringify({
-      type: 'EXAM_START',
-      url: formattedUrl,
-      token: activeToken,
-      pin: activePin,
-    });
-
     const unlockPayload = JSON.stringify({
-      type: 'EXAM_UNLOCK',
+      type: "EXAM_UNLOCK",
       pin: activePin,
     });
 
@@ -44,27 +37,28 @@ export default function ProctorGenerator({ qrLibReady, onLogout, showToast }) {
           url: formattedUrl,
           token: activeToken,
           pin: activePin,
-        })
-      )
+        }),
+      ),
     );
 
-    const cleanPath = window.location.pathname.replace(/\/pengawas\/?$/, '/');
+    const cleanPath = window.location.pathname.replace(/\/pengawas\/?$/, "/");
     const studentBaseUrl = `${window.location.origin}${cleanPath}`;
+    const shareableLink = `${studentBaseUrl}#exam=${encodedConfig}`;
 
     setGeneratedData({
-      examPayload,
+      examPayload: shareableLink,
       unlockPayload,
-      shareableLink: `${studentBaseUrl}#exam=${encodedConfig}`,
+      shareableLink,
     });
 
-    showToast('QR Code Ujian & QR Buka Kunci berhasil dibuat!', 'success');
+    showToast("QR Code Ujian & QR Buka Kunci berhasil dibuat!", "success");
   };
 
   const handleCopyShareLink = () => {
     if (!generatedData?.shareableLink) return;
     copyToClipboard(generatedData.shareableLink).then(() => {
       setCopiedLink(true);
-      showToast('Tautan langsung berhasil disalin!', 'success');
+      showToast("Tautan langsung berhasil disalin!", "success");
       setTimeout(() => setCopiedLink(false), 2500);
     });
   };
@@ -78,8 +72,8 @@ export default function ProctorGenerator({ qrLibReady, onLogout, showToast }) {
               Generator QR & Tautan Ujian (Pengawas)
             </h2>
             <p className="text-sm text-slate-500 mt-1">
-              Masukkan link Google Form kelas Anda untuk membuat QR Code Ujian dan QR Buka Kunci
-              secara otomatis.
+              Masukkan link Google Form kelas Anda untuk membuat QR Code Ujian
+              dan QR Buka Kunci secara otomatis.
             </p>
           </div>
           <button
@@ -91,13 +85,16 @@ export default function ProctorGenerator({ qrLibReady, onLogout, showToast }) {
           </button>
         </div>
 
-        <form onSubmit={handleGenerate} className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <form
+          onSubmit={handleGenerate}
+          className="grid grid-cols-1 md:grid-cols-3 gap-4"
+        >
           <div className="md:col-span-3">
             <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
               Link Google Form Asli
             </label>
             <input
-              type="url"
+              type="text"
               value={rawUrl}
               onChange={(e) => setRawUrl(e.target.value)}
               placeholder="https://docs.google.com/forms/d/e/.../viewform"
@@ -155,7 +152,6 @@ export default function ProctorGenerator({ qrLibReady, onLogout, showToast }) {
                   value={generatedData.examPayload}
                   darkColor="#0f172a"
                   filename="QR-Masuk-Ujian.png"
-                  qrLibReady={qrLibReady}
                   buttonColorClass="text-indigo-600 hover:text-indigo-800"
                 />
               </div>
@@ -171,7 +167,6 @@ export default function ProctorGenerator({ qrLibReady, onLogout, showToast }) {
                   value={generatedData.unlockPayload}
                   darkColor="#881337"
                   filename="QR-Buka-Kunci-Pengawas.png"
-                  qrLibReady={qrLibReady}
                   buttonColorClass="text-rose-600 hover:text-rose-800"
                 />
               </div>
@@ -199,7 +194,7 @@ export default function ProctorGenerator({ qrLibReady, onLogout, showToast }) {
                   ) : (
                     <Copy className="w-3.5 h-3.5" />
                   )}
-                  {copiedLink ? 'Tersalin' : 'Salin Link'}
+                  {copiedLink ? "Tersalin" : "Salin Link"}
                 </button>
               </div>
             </div>

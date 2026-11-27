@@ -1,12 +1,12 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback } from "react";
 import {
   GraduationCap,
   QrCode,
   CameraOff,
   AlertTriangle,
   Play,
-} from 'lucide-react';
-import QrScannerBox from './QrScannerBox';
+} from "lucide-react";
+import QrScannerBox from "./QrScannerBox";
 
 export default function StudentLobby({
   formUrl,
@@ -23,6 +23,28 @@ export default function StudentLobby({
 
   const handleScanSuccess = useCallback(
     (decodedText) => {
+      if (decodedText.includes("#exam=")) {
+        try {
+          const encoded = decodedText.split("#exam=")[1];
+          const data = JSON.parse(decodeURIComponent(atob(encoded)));
+          if (data && data.url) {
+            setFormUrl(data.url);
+            if (data.token) setFormToken(data.token);
+            if (data.pin) setUnlockPin(data.pin);
+            setIsScanning(false);
+            showToast("QR Code Ujian terbaca! Memulai ujian...", "success");
+            onStartExam({
+              url: data.url,
+              token: data.token || "",
+              pin: data.pin || "123456",
+            });
+            return;
+          }
+        } catch {
+          // Lanjut cek format lain
+        }
+      }
+
       try {
         const data = JSON.parse(decodedText);
         if (data && data.url) {
@@ -30,33 +52,39 @@ export default function StudentLobby({
           if (data.token) setFormToken(data.token);
           if (data.pin) setUnlockPin(data.pin);
           setIsScanning(false);
-          showToast('QR Code Ujian terbaca! Memulai ujian...', 'success');
+          showToast("QR Code Ujian terbaca! Memulai ujian...", "success");
           onStartExam({
             url: data.url,
-            token: data.token || '',
-            pin: data.pin || '123456',
+            token: data.token || "",
+            pin: data.pin || "123456",
           });
           return;
         }
-      } catch (e) {
+      } catch {
         // Lanjut cek URL langsung
       }
 
       if (
-        decodedText.includes('http') ||
-        decodedText.includes('docs.google.com') ||
-        decodedText.includes('forms.gle')
+        decodedText.includes("http") ||
+        decodedText.includes("docs.google.com") ||
+        decodedText.includes("forms.gle")
       ) {
         setFormUrl(decodedText);
         setIsScanning(false);
-        showToast('Link Google Form dari QR terbaca! Memulai ujian...', 'success');
+        showToast(
+          "Link Google Form dari QR terbaca! Memulai ujian...",
+          "success",
+        );
         onStartExam({
           url: decodedText,
           token: formToken,
           pin: unlockPin,
         });
       } else {
-        showToast('QR Code tidak valid. Pastikan Anda memindai QR Ujian.', 'error');
+        showToast(
+          "QR Code tidak valid. Pastikan Anda memindai QR Ujian.",
+          "error",
+        );
       }
     },
     [
@@ -67,13 +95,13 @@ export default function StudentLobby({
       setUnlockPin,
       onStartExam,
       showToast,
-    ]
+    ],
   );
 
   const handleScanError = useCallback(() => {
     showToast(
-      'Kamera tidak dapat diakses. Pastikan izin kamera aktif atau gunakan input link manual.',
-      'error'
+      "Kamera tidak dapat diakses. Pastikan izin kamera aktif atau gunakan input link manual.",
+      "error",
     );
     setIsScanning(false);
   }, [showToast]);
@@ -88,7 +116,7 @@ export default function StudentLobby({
     });
   };
 
-  const isShortlink = formUrl && formUrl.includes('forms.gle');
+  const isShortlink = formUrl && formUrl.includes("forms.gle");
 
   return (
     <div className="max-w-xl mx-auto space-y-5">
@@ -98,9 +126,12 @@ export default function StudentLobby({
             <GraduationCap className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-lg font-bold text-slate-900">Masuk Ruang Ujian</h2>
+            <h2 className="text-lg font-bold text-slate-900">
+              Masuk Ruang Ujian
+            </h2>
             <p className="text-sm text-slate-500 mt-0.5">
-              Pindai QR Code dari pengawas atau tempel link Google Form ujian secara langsung.
+              Pindai QR Code dari pengawas atau tempel link Google Form ujian
+              secara langsung.
             </p>
           </div>
         </div>
@@ -150,7 +181,7 @@ export default function StudentLobby({
                 Link Google Form <span className="text-rose-500">*</span>
               </label>
               <input
-                type="url"
+                type="text"
                 value={formUrl}
                 onChange={(e) => setFormUrl(e.target.value)}
                 placeholder="https://docs.google.com/forms/d/e/.../viewform"
@@ -158,11 +189,14 @@ export default function StudentLobby({
               />
               {isShortlink && (
                 <div className="mt-2 p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800 leading-relaxed">
-                  <strong>Perhatian:</strong> Link pendek{' '}
-                  <code className="bg-amber-100 px-1 rounded">forms.gle</code> sering diblokir
-                  oleh Google saat ditampilkan di dalam web. Buka link di browser dulu, lalu salin
-                  URL panjangnya (
-                  <code className="bg-amber-100 px-1 rounded">docs.google.com/forms/...</code>).
+                  <strong>Perhatian:</strong> Link pendek{" "}
+                  <code className="bg-amber-100 px-1 rounded">forms.gle</code>{" "}
+                  sering diblokir oleh Google saat ditampilkan di dalam web.
+                  Buka link di browser dulu, lalu salin URL panjangnya (
+                  <code className="bg-amber-100 px-1 rounded">
+                    docs.google.com/forms/...
+                  </code>
+                  ).
                 </div>
               )}
             </div>
@@ -201,15 +235,17 @@ export default function StudentLobby({
               </p>
               <ul className="text-xs text-slate-600 space-y-1 pl-5 list-disc">
                 <li>
-                  Layar otomatis masuk mode <strong>Layar Penuh (Fullscreen)</strong>.
+                  Layar otomatis masuk mode{" "}
+                  <strong>Layar Penuh (Fullscreen)</strong>.
                 </li>
                 <li>
-                  Jika keluar layar penuh, pindah tab, atau me-refresh halaman, layar soal akan{' '}
-                  <strong>TERKUNCI OTOMATIS</strong>.
+                  Jika keluar layar penuh, pindah tab, atau me-refresh halaman,
+                  layar soal akan <strong>TERKUNCI OTOMATIS</strong>.
                 </li>
                 <li>
-                  Untuk membuka kunci, peserta wajib memindai <strong>QR Buka Kunci</strong> atau
-                  memasukkan <strong>PIN Pengawas</strong>.
+                  Untuk membuka kunci, peserta wajib memindai{" "}
+                  <strong>QR Buka Kunci</strong> atau memasukkan{" "}
+                  <strong>PIN Pengawas</strong>.
                 </li>
               </ul>
             </div>
