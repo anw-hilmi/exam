@@ -14,6 +14,8 @@ import ExamWorkspace from "./components/ExamWorkspace";
 import LockOverlay from "./components/LockOverlay";
 import FinishExamModal from "./components/FinishExamModal";
 
+const SESSION_MAX_AGE_MS = 60 * 60 * 1000; // Otomatis reset setelah 1 jam
+
 function getInitialExamParams() {
   const hash = window.location.hash;
   if (hash && hash.startsWith("#exam=")) {
@@ -31,13 +33,22 @@ function getInitialExamParams() {
   return { hasHash: false, url: "" };
 }
 
-function getInitialExamState() {
-  localStorage.removeItem(STORAGE_KEY);
-  const saved = sessionStorage.getItem(STORAGE_KEY);
+function getInitialExamState(initialParams) {
+  sessionStorage.removeItem(STORAGE_KEY);
+  const saved = localStorage.getItem(STORAGE_KEY);
   if (saved) {
     try {
       const parsed = JSON.parse(saved);
-      if (parsed && parsed.isActive) {
+      const isExpired =
+        parsed.startTime && Date.now() - parsed.startTime > SESSION_MAX_AGE_MS;
+      const isDifferentNewExam =
+        initialParams.hasHash &&
+        initialParams.url &&
+        normalizeGoogleFormUrl(initialParams.url) !== parsed.formUrl;
+
+      if (isExpired || isDifferentNewExam) {
+        localStorage.removeItem(STORAGE_KEY);
+      } else if (parsed && parsed.isActive) {
         if (!parsed.isLocked) {
           const timeStr = new Date().toTimeString().split(" ")[0];
           const lockedState = {
@@ -47,17 +58,18 @@ function getInitialExamState() {
               ...(parsed.violations || []),
               {
                 time: timeStr,
-                reason: "Halaman dimuat ulang (Refresh) saat ujian berlangsung",
+                reason:
+                  "Aplikasi/tab ditutup paksa atau dimuat ulang saat ujian berlangsung",
               },
             ],
           };
-          sessionStorage.setItem(STORAGE_KEY, JSON.stringify(lockedState));
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(lockedState));
           return lockedState;
         }
         return parsed;
       }
     } catch {
-      sessionStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(STORAGE_KEY);
     }
   }
   return {
@@ -157,7 +169,9 @@ export default function App() {
     }, 3500);
   }, []);
 
-  const [examState, setExamState] = useState(getInitialExamState);
+  const [examState, setExamState] = useState(() =>
+    getInitialExamState(initialParams),
+  );
 
   const examStateRef = useRef(examState);
   useEffect(() => {
@@ -170,9 +184,9 @@ export default function App() {
     setExamState(nextState);
     examStateRef.current = nextState;
     if (nextState.isActive) {
-      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(nextState));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(nextState));
     } else {
-      sessionStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(STORAGE_KEY);
     }
   }, []);
 
