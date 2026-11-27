@@ -1,5 +1,4 @@
-import React from 'react';
-import { ShieldCheck, ArrowLeft } from 'lucide-react';
+import { ShieldCheck, ArrowLeft } from "lucide-react";
 
 export default function Navbar({ isProctorRoute, onNavigateStudent }) {
   return (
@@ -15,8 +14,8 @@ export default function Navbar({ isProctorRoute, onNavigateStudent }) {
             </h1>
             <p className="text-[11px] text-slate-500 font-medium">
               {isProctorRoute
-                ? 'Portal Pengawas & Generator QR'
-                : 'Sistem Ujian Terawasi'}
+                ? "Portal Pengawas & Generator QR"
+                : "Sistem Ujian Terawasi"}
             </p>
           </div>
         </div>

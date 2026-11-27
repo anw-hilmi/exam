@@ -1,20 +1,17 @@
-import React, { useState, useEffect } from 'react';
-import { Check, Copy, Clock, LogOut } from 'lucide-react';
-import { copyToClipboard } from '../utils/examHelpers';
+import { useState, useEffect } from "react";
+import { Clock, LogOut } from "lucide-react";
 
-export default function ExamWorkspace({ examState, onRequestFinish, showToast }) {
+export default function ExamWorkspace({ examState, onRequestFinish }) {
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [iframeLoading, setIframeLoading] = useState(true);
-  const [copiedToken, setCopiedToken] = useState(false);
-
-  useEffect(() => {
-    setIframeLoading(true);
-  }, [examState.formUrl]);
 
   useEffect(() => {
     if (!examState.startTime) return;
     const updateTimer = () => {
-      const diff = Math.max(0, Math.floor((Date.now() - examState.startTime) / 1000));
+      const diff = Math.max(
+        0,
+        Math.floor((Date.now() - examState.startTime) / 1000),
+      );
       setElapsedSeconds(diff);
     };
     updateTimer();
@@ -23,22 +20,10 @@ export default function ExamWorkspace({ examState, onRequestFinish, showToast })
   }, [examState.startTime]);
 
   const formatDuration = (totalSec) => {
-    const hrs = String(Math.floor(totalSec / 3600)).padStart(2, '0');
-    const mins = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
-    const secs = String(totalSec % 60).padStart(2, '0');
+    const hrs = String(Math.floor(totalSec / 3600)).padStart(2, "0");
+    const mins = String(Math.floor((totalSec % 3600) / 60)).padStart(2, "0");
+    const secs = String(totalSec % 60).padStart(2, "0");
     return `${hrs}:${mins}:${secs}`;
-  };
-
-  const handleCopyToken = () => {
-    if (!examState.formToken) return;
-    copyToClipboard(examState.formToken).then(() => {
-      setCopiedToken(true);
-      showToast(
-        `Token "${examState.formToken}" disalin! Tempelkan di kolom Token Google Form.`,
-        'success'
-      );
-      setTimeout(() => setCopiedToken(false), 2500);
-    });
   };
 
   const violationCount = examState.violations?.length || 0;
@@ -57,37 +42,15 @@ export default function ExamWorkspace({ examState, onRequestFinish, showToast })
 
           {violationCount > 0 && (
             <span className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-800 text-slate-300 border border-slate-700">
-              Pelanggaran: <span className="ml-1 text-amber-400">{violationCount}</span>
+              Pelanggaran:{" "}
+              <span className="ml-1 text-amber-400">{violationCount}</span>
             </span>
           )}
         </div>
 
-        <div className="flex items-center gap-2 sm:gap-3">
-          {examState.formToken && (
-            <div className="flex items-center gap-1.5 bg-indigo-950/90 border border-indigo-700/70 px-2.5 py-1 rounded-lg">
-              <span className="text-[11px] text-indigo-300">Token:</span>
-              <code className="text-xs font-bold text-white tracking-wider">
-                {examState.formToken}
-              </code>
-              <button
-                type="button"
-                onClick={handleCopyToken}
-                title="Salin Token"
-                className="text-indigo-300 hover:text-white ml-1"
-              >
-                {copiedToken ? (
-                  <Check className="w-3.5 h-3.5 text-emerald-400" />
-                ) : (
-                  <Copy className="w-3.5 h-3.5" />
-                )}
-              </button>
-            </div>
-          )}
-
-          <div className="px-2.5 py-1 rounded-lg bg-slate-800 text-xs font-mono font-semibold text-slate-200 flex items-center gap-1.5">
-            <Clock className="w-3.5 h-3.5 text-slate-400 hidden sm:inline" />
-            <span>{formatDuration(elapsedSeconds)}</span>
-          </div>
+        <div className="px-2.5 py-1 rounded-lg bg-slate-800 text-xs font-mono font-semibold text-slate-200 flex items-center gap-1.5">
+          <Clock className="w-3.5 h-3.5 text-slate-400 hidden sm:inline" />
+          <span>{formatDuration(elapsedSeconds)}</span>
         </div>
 
         <div>

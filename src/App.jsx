@@ -1,46 +1,45 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback } from "react";
 import {
   STORAGE_KEY,
   PROCTOR_AUTH_KEY,
   normalizeGoogleFormUrl,
-} from './utils/examHelpers';
-import useExternalScript from './hooks/useExternalScript';
-import ToastContainer from './components/ToastContainer';
-import Navbar from './components/Navbar';
-import StudentLobby from './components/StudentLobby';
-import ProctorAuthGate from './components/ProctorAuthGate';
-import ProctorGenerator from './components/ProctorGenerator';
-import ExamWorkspace from './components/ExamWorkspace';
-import LockOverlay from './components/LockOverlay';
-import FinishExamModal from './components/FinishExamModal';
+} from "./utils/examHelpers";
+import useExternalScript from "./hooks/useExternalScript";
+import ToastContainer from "./components/ToastContainer";
+import Navbar from "./components/Navbar";
+import StudentLobby from "./components/StudentLobby";
+import ProctorAuthGate from "./components/ProctorAuthGate";
+import ProctorGenerator from "./components/ProctorGenerator";
+import ExamWorkspace from "./components/ExamWorkspace";
+import LockOverlay from "./components/LockOverlay";
+import FinishExamModal from "./components/FinishExamModal";
 
 function getInitialExamParams() {
   const hash = window.location.hash;
-  if (hash && hash.startsWith('#exam=')) {
+  if (hash && hash.startsWith("#exam=")) {
     try {
-      const encoded = hash.replace('#exam=', '');
+      const encoded = hash.replace("#exam=", "");
       const data = JSON.parse(decodeURIComponent(atob(encoded)));
       return {
         hasHash: true,
-        url: data.url || '',
-        token: data.token || '',
-        pin: data.pin || '123456',
+        url: data.url || "",
       };
     } catch (err) {
-      console.error('Gagal membaca parameter link ujian:', err);
+      console.error("Gagal membaca parameter link ujian:", err);
     }
   }
-  return { hasHash: false, url: '', token: '', pin: '123456' };
+  return { hasHash: false, url: "" };
 }
 
 function getInitialExamState() {
-  const saved = localStorage.getItem(STORAGE_KEY);
+  localStorage.removeItem(STORAGE_KEY);
+  const saved = sessionStorage.getItem(STORAGE_KEY);
   if (saved) {
     try {
       const parsed = JSON.parse(saved);
       if (parsed && parsed.isActive) {
         if (!parsed.isLocked) {
-          const timeStr = new Date().toTimeString().split(' ')[0];
+          const timeStr = new Date().toTimeString().split(" ")[0];
           const lockedState = {
             ...parsed,
             isLocked: true,
@@ -48,83 +47,78 @@ function getInitialExamState() {
               ...(parsed.violations || []),
               {
                 time: timeStr,
-                reason: 'Halaman dimuat ulang (Refresh) saat ujian berlangsung',
+                reason: "Halaman dimuat ulang (Refresh) saat ujian berlangsung",
               },
             ],
           };
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(lockedState));
+          sessionStorage.setItem(STORAGE_KEY, JSON.stringify(lockedState));
           return lockedState;
         }
         return parsed;
       }
     } catch {
-      localStorage.removeItem(STORAGE_KEY);
+      sessionStorage.removeItem(STORAGE_KEY);
     }
   }
   return {
     isActive: false,
     isLocked: false,
-    formUrl: '',
-    formToken: '',
-    unlockPin: '123456',
+    formUrl: "",
     violations: [],
     startTime: null,
   };
 }
 
 export default function App() {
-  const qrLibReady = useExternalScript(
-    'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js',
-    'QRCode'
-  );
   const scannerReady = useExternalScript(
-    'https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js',
-    'Html5Qrcode'
+    "https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js",
+    "Html5Qrcode",
   );
 
   const checkIsProctorRoute = useCallback(() => {
-    const pathMatch = window.location.pathname.replace(/\/$/, '').endsWith('/pengawas');
-    const hashMatch = window.location.hash.startsWith('#/pengawas');
+    const pathMatch = window.location.pathname
+      .replace(/\/$/, "")
+      .endsWith("/pengawas");
+    const hashMatch = window.location.hash.startsWith("#/pengawas");
     return pathMatch || hashMatch;
   }, []);
 
   const [isProctorRoute, setIsProctorRoute] = useState(checkIsProctorRoute);
   const [isProctorAuthenticated, setIsProctorAuthenticated] = useState(
-    () => sessionStorage.getItem(PROCTOR_AUTH_KEY) === 'true'
+    () => sessionStorage.getItem(PROCTOR_AUTH_KEY) === "true",
   );
 
   const [initialParams] = useState(getInitialExamParams);
   const [lobbyUrl, setLobbyUrl] = useState(initialParams.url);
-  const [lobbyToken, setLobbyToken] = useState(initialParams.token);
-  const [lobbyPin, setLobbyPin] = useState(initialParams.pin);
   const [isFinishModalOpen, setIsFinishModalOpen] = useState(false);
 
   useEffect(() => {
     const handleLocationChange = () => {
       setIsProctorRoute(checkIsProctorRoute());
     };
-    window.addEventListener('popstate', handleLocationChange);
-    window.addEventListener('hashchange', handleLocationChange);
+    window.addEventListener("popstate", handleLocationChange);
+    window.addEventListener("hashchange", handleLocationChange);
     return () => {
-      window.removeEventListener('popstate', handleLocationChange);
-      window.removeEventListener('hashchange', handleLocationChange);
+      window.removeEventListener("popstate", handleLocationChange);
+      window.removeEventListener("hashchange", handleLocationChange);
     };
   }, [checkIsProctorRoute]);
 
   const navigateTo = useCallback((target) => {
-    if (target === 'proctor') {
+    if (target === "proctor") {
       try {
-        window.history.pushState({}, '', '/pengawas');
+        window.history.pushState({}, "", "/pengawas");
       } catch {
-        window.location.hash = '#/pengawas';
+        window.location.hash = "#/pengawas";
       }
       setIsProctorRoute(true);
     } else {
       try {
-        const cleanPath = window.location.pathname.replace(/\/pengawas\/?$/, '/') || '/';
-        window.history.pushState({}, '', cleanPath);
+        const cleanPath =
+          window.location.pathname.replace(/\/pengawas\/?$/, "/") || "/";
+        window.history.pushState({}, "", cleanPath);
       } catch {
-        window.location.hash = '';
+        window.location.hash = "";
       }
       setIsProctorRoute(false);
     }
@@ -139,23 +133,23 @@ export default function App() {
     initialParams.hasHash
       ? [
           {
-            id: 'init-hash-toast',
-            message: 'Konfigurasi ujian berhasil dimuat dari tautan pengawas!',
-            type: 'success',
+            id: "init-hash-toast",
+            message: "Konfigurasi ujian berhasil dimuat dari tautan pengawas!",
+            type: "success",
           },
         ]
-      : []
+      : [],
   );
 
   useEffect(() => {
     if (!initialParams.hasHash) return;
     const timer = setTimeout(() => {
-      setToasts((prev) => prev.filter((t) => t.id !== 'init-hash-toast'));
+      setToasts((prev) => prev.filter((t) => t.id !== "init-hash-toast"));
     }, 3500);
     return () => clearTimeout(timer);
   }, [initialParams.hasHash]);
 
-  const showToast = useCallback((message, type = 'info') => {
+  const showToast = useCallback((message, type = "info") => {
     const id = Date.now() + Math.random();
     setToasts((prev) => [...prev, { id, message, type }]);
     setTimeout(() => {
@@ -176,9 +170,9 @@ export default function App() {
     setExamState(nextState);
     examStateRef.current = nextState;
     if (nextState.isActive) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(nextState));
+      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(nextState));
     } else {
-      localStorage.removeItem(STORAGE_KEY);
+      sessionStorage.removeItem(STORAGE_KEY);
     }
   }, []);
 
@@ -213,7 +207,7 @@ export default function App() {
       if (!current.isActive || current.isLocked) return;
 
       guardReadyRef.current = false;
-      const timeStr = new Date().toTimeString().split(' ')[0];
+      const timeStr = new Date().toTimeString().split(" ")[0];
 
       const nextState = {
         ...current,
@@ -222,7 +216,7 @@ export default function App() {
       };
       persistSession(nextState);
     },
-    [persistSession]
+    [persistSession],
   );
 
   useEffect(() => {
@@ -230,7 +224,7 @@ export default function App() {
       const current = examStateRef.current;
       if (current.isActive && !current.isLocked && guardReadyRef.current) {
         if (!document.fullscreenElement) {
-          triggerExamLock('Keluar dari mode Layar Penuh (Fullscreen)');
+          triggerExamLock("Keluar dari mode Layar Penuh (Fullscreen)");
         }
       }
     };
@@ -239,7 +233,7 @@ export default function App() {
       const current = examStateRef.current;
       if (current.isActive && !current.isLocked && guardReadyRef.current) {
         if (document.hidden) {
-          triggerExamLock('Berpindah tab atau membuka aplikasi lain');
+          triggerExamLock("Berpindah tab atau membuka aplikasi lain");
         }
       }
     };
@@ -254,40 +248,42 @@ export default function App() {
       if (!examStateRef.current.isActive) return;
 
       if (
-        e.key === 'F12' ||
-        e.key === 'F5' ||
-        (e.ctrlKey && e.key.toLowerCase() === 'r') ||
-        (e.ctrlKey && e.shiftKey && ['i', 'j', 'c'].includes(e.key.toLowerCase())) ||
-        (e.ctrlKey && e.key.toLowerCase() === 'u')
+        e.key === "F12" ||
+        e.key === "F5" ||
+        (e.ctrlKey && e.key.toLowerCase() === "r") ||
+        (e.ctrlKey &&
+          e.shiftKey &&
+          ["i", "j", "c"].includes(e.key.toLowerCase())) ||
+        (e.ctrlKey && e.key.toLowerCase() === "u")
       ) {
         e.preventDefault();
-        showToast('Tombol pintas dinonaktifkan selama ujian!', 'error');
+        showToast("Tombol pintas dinonaktifkan selama ujian!", "error");
       }
     };
 
-    document.addEventListener('fullscreenchange', handleFullscreenChange);
-    document.addEventListener('visibilitychange', handleVisibilityChange);
-    document.addEventListener('contextmenu', handleContextMenu);
-    document.addEventListener('keydown', handleKeyDown);
+    document.addEventListener("fullscreenchange", handleFullscreenChange);
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    document.addEventListener("contextmenu", handleContextMenu);
+    document.addEventListener("keydown", handleKeyDown);
 
     return () => {
-      document.removeEventListener('fullscreenchange', handleFullscreenChange);
-      document.removeEventListener('visibilitychange', handleVisibilityChange);
-      document.removeEventListener('contextmenu', handleContextMenu);
-      document.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener("fullscreenchange", handleFullscreenChange);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      document.removeEventListener("contextmenu", handleContextMenu);
+      document.removeEventListener("keydown", handleKeyDown);
     };
   }, [triggerExamLock, showToast]);
 
   const handleStartExam = useCallback(
-    ({ url, token, pin }) => {
+    ({ url }) => {
       if (!url) {
-        showToast('Silakan masukkan Link Google Form atau scan QR terlebih dahulu.', 'error');
+        showToast("Silakan pindai QR Code Ujian terlebih dahulu.", "error");
         return;
       }
 
       const formattedUrl = normalizeGoogleFormUrl(url);
       if (!formattedUrl) {
-        showToast('Format Link Google Form tidak valid.', 'error');
+        showToast("Format Link Google Form tidak valid.", "error");
         return;
       }
 
@@ -295,8 +291,6 @@ export default function App() {
         isActive: true,
         isLocked: false,
         formUrl: formattedUrl,
-        formToken: (token || '').trim(),
-        unlockPin: (pin || '').trim() || '123456',
         violations: [],
         startTime: Date.now(),
       };
@@ -304,7 +298,7 @@ export default function App() {
       persistSession(nextState);
       enterFullscreenMode();
     },
-    [persistSession, enterFullscreenMode, showToast]
+    [persistSession, enterFullscreenMode, showToast],
   );
 
   const handleUnlockSuccess = useCallback(() => {
@@ -313,7 +307,7 @@ export default function App() {
       isLocked: false,
     };
     persistSession(nextState);
-    showToast('Kunci dibuka oleh pengawas. Melanjutkan ujian...', 'success');
+    showToast("Kunci dibuka. Melanjutkan ujian...", "success");
     enterFullscreenMode();
   }, [persistSession, enterFullscreenMode, showToast]);
 
@@ -325,17 +319,24 @@ export default function App() {
       document.exitFullscreen().catch(() => {});
     }
 
+    if (window.location.hash.startsWith("#exam=")) {
+      window.history.replaceState({}, "", window.location.pathname);
+    }
+
+    setLobbyUrl("");
+
     persistSession({
       isActive: false,
       isLocked: false,
-      formUrl: '',
-      formToken: '',
-      unlockPin: '123456',
+      formUrl: "",
       violations: [],
       startTime: null,
     });
 
-    showToast('Sesi ujian telah selesai dengan aman.', 'success');
+    showToast(
+      "Sesi ujian selesai. Pindai ulang QR untuk ujian berikutnya.",
+      "success",
+    );
   }, [persistSession, showToast]);
 
   const lastViolation =
@@ -351,21 +352,20 @@ export default function App() {
         <div className="flex-1 flex flex-col justify-between">
           <Navbar
             isProctorRoute={isProctorRoute}
-            onNavigateStudent={() => navigateTo('student')}
+            onNavigateStudent={() => navigateTo("student")}
           />
 
           <main className="max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 flex-1">
             {isProctorRoute ? (
               isProctorAuthenticated ? (
                 <ProctorGenerator
-                  qrLibReady={qrLibReady}
                   onLogout={handleProctorLogout}
                   showToast={showToast}
                 />
               ) : (
                 <ProctorAuthGate
                   onAuthenticated={() => setIsProctorAuthenticated(true)}
-                  onBackToStudent={() => navigateTo('student')}
+                  onBackToStudent={() => navigateTo("student")}
                   showToast={showToast}
                 />
               )
@@ -373,10 +373,6 @@ export default function App() {
               <StudentLobby
                 formUrl={lobbyUrl}
                 setFormUrl={setLobbyUrl}
-                formToken={lobbyToken}
-                setFormToken={setLobbyToken}
-                unlockPin={lobbyPin}
-                setUnlockPin={setLobbyPin}
                 onStartExam={handleStartExam}
                 scannerReady={scannerReady}
                 showToast={showToast}
@@ -391,7 +387,7 @@ export default function App() {
                 <span className="hidden sm:inline">&bull;</span>
                 <button
                   type="button"
-                  onClick={() => navigateTo('proctor')}
+                  onClick={() => navigateTo("proctor")}
                   className="text-slate-400 hover:text-indigo-600 underline transition-colors"
                 >
                   Akses Pengawas
@@ -407,15 +403,14 @@ export default function App() {
           key={examState.formUrl}
           examState={examState}
           onRequestFinish={() => setIsFinishModalOpen(true)}
-          showToast={showToast}
         />
       )}
 
       {examState.isActive && examState.isLocked && (
         <LockOverlay
           lastViolation={lastViolation}
-          unlockPin={examState.unlockPin}
           onUnlockSuccess={handleUnlockSuccess}
+          onForceExit={handleConfirmExit}
           scannerReady={scannerReady}
           showToast={showToast}
         />
@@ -424,10 +419,8 @@ export default function App() {
       {isFinishModalOpen && (
         <FinishExamModal
           isOpen={isFinishModalOpen}
-          unlockPin={examState.unlockPin}
           onClose={() => setIsFinishModalOpen(false)}
           onConfirmExit={handleConfirmExit}
-          showToast={showToast}
         />
       )}
     </div>

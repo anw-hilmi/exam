@@ -13,10 +13,6 @@ import QrScannerBox from "./QrScannerBox";
 export default function StudentLobby({
   formUrl,
   setFormUrl,
-  formToken,
-  setFormToken,
-  unlockPin,
-  setUnlockPin,
   onStartExam,
   scannerReady,
   showToast,
@@ -32,8 +28,6 @@ export default function StudentLobby({
   const handleResetScan = () => {
     scanLockRef.current = false;
     setFormUrl("");
-    setFormToken("");
-    setUnlockPin("123456");
     setIsScanning(true);
   };
 
@@ -41,7 +35,6 @@ export default function StudentLobby({
     (decodedText) => {
       if (scanLockRef.current) return;
 
-      // 1. Cek format URL dengan hash #exam=...
       if (decodedText.includes("#exam=")) {
         try {
           const encoded = decodedText.split("#exam=")[1];
@@ -49,8 +42,6 @@ export default function StudentLobby({
           if (data && data.url) {
             scanLockRef.current = true;
             setFormUrl(data.url);
-            setFormToken(data.token || "");
-            setUnlockPin(data.pin || "123456");
             setIsScanning(false);
             showToast(
               "QR Code berhasil dipindai! Silakan klik Mulai Ujian.",
@@ -63,14 +54,11 @@ export default function StudentLobby({
         }
       }
 
-      // 2. Cek format JSON lama
       try {
         const data = JSON.parse(decodedText);
         if (data && data.url) {
           scanLockRef.current = true;
           setFormUrl(data.url);
-          setFormToken(data.token || "");
-          setUnlockPin(data.pin || "123456");
           setIsScanning(false);
           showToast(
             "QR Code berhasil dipindai! Silakan klik Mulai Ujian.",
@@ -79,10 +67,9 @@ export default function StudentLobby({
           return;
         }
       } catch {
-        // Lanjut cek URL Google Form langsung
+        // Lanjut cek URL langsung
       }
 
-      // 3. Cek format URL Google Form langsung
       if (
         decodedText.includes("http") ||
         decodedText.includes("docs.google.com") ||
@@ -102,7 +89,7 @@ export default function StudentLobby({
         );
       }
     },
-    [setFormUrl, setFormToken, setUnlockPin, showToast],
+    [setFormUrl, showToast],
   );
 
   const handleScanError = useCallback(() => {
@@ -119,11 +106,7 @@ export default function StudentLobby({
       return;
     }
     setIsScanning(false);
-    onStartExam({
-      url: formUrl,
-      token: formToken,
-      pin: unlockPin,
-    });
+    onStartExam({ url: formUrl });
   };
 
   const isDataReady = Boolean(formUrl);
@@ -146,7 +129,6 @@ export default function StudentLobby({
         </div>
 
         <div className="p-5 sm:p-6 space-y-5">
-          {/* Status Berhasil Scan atau Tombol Scanner */}
           {isDataReady ? (
             <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 flex items-start justify-between gap-3">
               <div className="flex items-start gap-3">
@@ -159,11 +141,6 @@ export default function StudentLobby({
                     Data ujian sudah siap. Tekan tombol{" "}
                     <strong>Mulai Ujian</strong> di bawah untuk membuka soal.
                   </p>
-                  {formToken && (
-                    <span className="inline-block mt-1 px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-xs font-semibold">
-                      Token Soal: {formToken}
-                    </span>
-                  )}
                 </div>
               </div>
 
@@ -208,7 +185,6 @@ export default function StudentLobby({
             </div>
           )}
 
-          {/* Kotak Info Aturan Pengawasan */}
           <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5">
             <p className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
               <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0" />
@@ -224,14 +200,12 @@ export default function StudentLobby({
                 layar soal akan <strong>TERKUNCI OTOMATIS</strong>.
               </li>
               <li>
-                Untuk membuka kunci, peserta wajib memindai{" "}
-                <strong>QR Buka Kunci</strong> atau memasukkan{" "}
-                <strong>PIN Pengawas</strong>.
+                Untuk membuka kunci, peserta wajib memindai ulang{" "}
+                <strong>QR Code Ujian</strong> di depan kelas.
               </li>
             </ul>
           </div>
 
-          {/* Tombol Mulai Ujian */}
           <button
             type="button"
             disabled={!isDataReady}

@@ -1,22 +1,25 @@
-import React, { useState } from 'react';
-import { ShieldAlert } from 'lucide-react';
-import { PROCTOR_AUTH_KEY, PROCTOR_ACCESS_PASSWORD } from '../utils/examHelpers';
+import { useState } from "react";
+import { ShieldAlert } from "lucide-react";
+import {
+  PROCTOR_AUTH_KEY,
+  PROCTOR_ACCESS_PASSWORD,
+} from "../utils/examHelpers";
 
 export default function ProctorAuthGate({
   onAuthenticated,
   onBackToStudent,
   showToast,
 }) {
-  const [passwordInput, setPasswordInput] = useState('');
+  const [passwordInput, setPasswordInput] = useState("");
 
   const handleLogin = (e) => {
     e.preventDefault();
     if (passwordInput.trim() === PROCTOR_ACCESS_PASSWORD) {
-      sessionStorage.setItem(PROCTOR_AUTH_KEY, 'true');
+      sessionStorage.setItem(PROCTOR_AUTH_KEY, "true");
       onAuthenticated();
-      showToast('Akses pengawas berhasil diverifikasi.', 'success');
+      showToast("Akses pengawas berhasil diverifikasi.", "success");
     } else {
-      showToast('Kode akses pengawas salah!', 'error');
+      showToast("Kode akses pengawas salah!", "error");
     }
   };
 
@@ -27,9 +30,12 @@ export default function ProctorAuthGate({
           <div className="w-12 h-12 rounded-2xl bg-indigo-50 border border-indigo-100 text-indigo-600 flex items-center justify-center mx-auto">
             <ShieldAlert className="w-6 h-6" />
           </div>
-          <h2 className="text-lg font-bold text-slate-900">Portal Khusus Pengawas</h2>
+          <h2 className="text-lg font-bold text-slate-900">
+            Portal Khusus Pengawas
+          </h2>
           <p className="text-xs text-slate-500 leading-relaxed">
-            Masukkan kode akses guru/pengawas untuk membuat QR Code ujian dan QR Buka Kunci.
+            Masukkan kode akses guru/pengawas untuk membuat QR Code ujian dan QR
+            Buka Kunci.
           </p>
         </div>
 

@@ -1,133 +1,127 @@
-import React, { useState, useCallback } from 'react';
-import { Lock, Camera, CameraOff, KeyRound } from 'lucide-react';
-import QrScannerBox from './QrScannerBox';
+import { useState, useCallback } from "react";
+import { ShieldAlert, QrCode, CameraOff, LogOut } from "lucide-react";
+import QrScannerBox from "./QrScannerBox";
 
 export default function LockOverlay({
   lastViolation,
-  unlockPin,
   onUnlockSuccess,
+  onForceExit,
   scannerReady,
   showToast,
 }) {
-  const [isScanningUnlock, setIsScanningUnlock] = useState(false);
-  const [manualPin, setManualPin] = useState('');
+  const [isScanning, setIsScanning] = useState(false);
 
   const handleScanSuccess = useCallback(
     (decodedText) => {
-      let scannedPin = decodedText.trim();
-      try {
-        const parsed = JSON.parse(decodedText);
-        if (parsed && parsed.type === 'EXAM_UNLOCK' && parsed.pin) {
-          scannedPin = String(parsed.pin);
-        }
-      } catch (e) {
-        // Gunakan teks mentah jika bukan JSON
+      const isValidExamQr =
+        decodedText.includes("#exam=") ||
+        decodedText.includes("docs.google.com/forms") ||
+        decodedText.includes("forms.gle") ||
+        decodedText.includes("http");
+
+      if (isValidExamQr) {
+        setIsScanning(false);
+        onUnlockSuccess();
+        return;
       }
 
-      if (scannedPin === unlockPin) {
-        setIsScanningUnlock(false);
-        onUnlockSuccess();
-      } else {
-        showToast('QR Code tidak cocok! Gunakan QR Buka Kunci dari Pengawas.', 'error');
+      try {
+        const data = JSON.parse(decodedText);
+        if (data && (data.url || data.type === "EXAM_UNLOCK")) {
+          setIsScanning(false);
+          onUnlockSuccess();
+          return;
+        }
+      } catch {
+        // Invalid
       }
+
+      showToast(
+        "QR Code tidak valid. Pindai QR Code Ujian dari pengawas.",
+        "error",
+      );
     },
-    [unlockPin, onUnlockSuccess, showToast]
+    [onUnlockSuccess, showToast],
   );
 
   const handleScanError = useCallback(() => {
-    showToast('Kamera tidak tersedia. Silakan gunakan input PIN Pengawas.', 'error');
-    setIsScanningUnlock(false);
+    showToast(
+      "Kamera tidak dapat diakses. Periksa izin kamera browser.",
+      "error",
+    );
+    setIsScanning(false);
   }, [showToast]);
 
-  const handleManualUnlock = (e) => {
-    e.preventDefault();
-    if (manualPin.trim() === unlockPin) {
-      setIsScanningUnlock(false);
-      setManualPin('');
-      onUnlockSuccess();
-    } else {
-      showToast('PIN Pengawas salah!', 'error');
-    }
-  };
-
   return (
-    <div className="fixed inset-0 z-50 bg-rose-950/95 backdrop-blur-md text-white flex items-center justify-center p-4 overflow-y-auto select-none">
-      <div className="max-w-md w-full bg-slate-900 border-2 border-rose-500/70 rounded-3xl p-6 sm:p-8 shadow-2xl text-center space-y-5 my-auto">
-        <div className="w-16 h-16 rounded-2xl bg-rose-500/20 border border-rose-500/40 text-rose-400 flex items-center justify-center mx-auto animate-pulse">
-          <Lock className="w-8 h-8" />
-        </div>
-
-        <div>
-          <span className="inline-block px-3 py-1 rounded-full bg-rose-500/20 text-rose-300 text-xs font-bold uppercase tracking-wider mb-2">
-            Akses Soal Diblokir
-          </span>
-          <h2 className="text-2xl font-extrabold text-white">LAYAR UJIAN TERKUNCI!</h2>
-          <p className="text-sm text-slate-300 mt-2 leading-relaxed">
-            Sistem mendeteksi aktivitas keluar dari layar penuh atau perpindahan halaman. Hubungi
-            pengawas untuk membuka kunci kembali.
-          </p>
-        </div>
-
-        <div className="p-3.5 rounded-2xl bg-rose-950/70 border border-rose-800/80 text-left space-y-1">
-          <div className="flex justify-between text-xs">
-            <span className="text-rose-300 font-semibold">Penyebab Terkunci:</span>
-            <span className="text-rose-200 font-mono">{lastViolation?.time || '--:--:--'}</span>
+    <div className="fixed inset-0 z-50 bg-rose-950/95 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+      <div className="max-w-md w-full bg-white rounded-3xl shadow-2xl border border-rose-200 overflow-hidden">
+        <div className="bg-rose-600 p-6 text-center text-white space-y-2">
+          <div className="w-14 h-14 rounded-2xl bg-white/15 mx-auto flex items-center justify-center">
+            <ShieldAlert className="w-8 h-8 text-white" />
           </div>
-          <p className="text-xs text-white font-medium">
-            {lastViolation?.reason || 'Keluar dari mode layar penuh'}
+          <h2 className="text-xl font-extrabold tracking-tight">
+            LAYAR UJIAN TERKUNCI
+          </h2>
+          <p className="text-xs text-rose-100">
+            Sistem mendeteksi aktivitas keluar dari halaman ujian.
           </p>
         </div>
 
-        <div className="space-y-3 pt-1">
-          <button
-            type="button"
-            onClick={() => setIsScanningUnlock((prev) => !prev)}
-            className="w-full py-3.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-sm shadow-lg shadow-rose-950 transition-all flex items-center justify-center gap-2"
-          >
-            {isScanningUnlock ? (
-              <>
-                <CameraOff className="w-5 h-5" />
-                <span>Tutup Kamera</span>
-              </>
-            ) : (
-              <>
-                <Camera className="w-5 h-5" />
-                <span>Scan QR Buka Kunci Pengawas</span>
-              </>
-            )}
-          </button>
-
-          {isScanningUnlock && (
-            <QrScannerBox
-              elementId="unlock-qr-reader"
-              helperText="Arahkan kamera ke QR Buka Kunci milik Pengawas"
-              onScanSuccess={handleScanSuccess}
-              onScanError={handleScanError}
-              scannerReady={scannerReady}
-            />
+        <div className="p-6 space-y-5">
+          {lastViolation && (
+            <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-900 space-y-1">
+              <p className="font-bold uppercase tracking-wider text-rose-700">
+                Pelanggaran Terdeteksi ({lastViolation.time}):
+              </p>
+              <p className="font-medium">{lastViolation.reason}</p>
+            </div>
           )}
 
-          <form onSubmit={handleManualUnlock} className="pt-2">
-            <p className="text-xs text-slate-400 mb-2 flex items-center justify-center gap-1">
-              <KeyRound className="w-3.5 h-3.5" />
-              Atau masukkan PIN Pengawas secara manual:
+          <div className="space-y-3">
+            <p className="text-xs text-slate-600 text-center">
+              Lapor ke pengawas dan pindai ulang <strong>QR Code Ujian</strong>{" "}
+              untuk melanjutkan pengerjaan soal.
             </p>
-            <div className="flex gap-2">
-              <input
-                type="password"
-                value={manualPin}
-                onChange={(e) => setManualPin(e.target.value)}
-                placeholder="Masukkan PIN..."
-                className="flex-1 px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-white text-sm text-center tracking-widest focus:outline-none focus:border-rose-500"
+
+            <button
+              type="button"
+              onClick={() => setIsScanning((prev) => !prev)}
+              className="w-full py-3.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm shadow-sm transition-all flex items-center justify-center gap-2"
+            >
+              {isScanning ? (
+                <>
+                  <CameraOff className="w-4 h-4" />
+                  <span>Tutup Kamera</span>
+                </>
+              ) : (
+                <>
+                  <QrCode className="w-4 h-4" />
+                  <span>Scan QR Ujian untuk Buka Kunci</span>
+                </>
+              )}
+            </button>
+
+            {isScanning && (
+              <QrScannerBox
+                elementId="unlock-qr-reader"
+                helperText="Arahkan kamera ke QR Code Ujian yang ditampilkan pengawas"
+                onScanSuccess={handleScanSuccess}
+                onScanError={handleScanError}
+                scannerReady={scannerReady}
               />
-              <button
-                type="submit"
-                className="px-5 py-2.5 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-semibold text-sm transition-all"
-              >
-                Buka
-              </button>
-            </div>
-          </form>
+            )}
+          </div>
+
+          <div className="pt-3 border-t border-slate-100 text-center">
+            <button
+              type="button"
+              onClick={onForceExit}
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400 hover:text-rose-600 transition-colors"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              Keluar & Reset Sesi Ujian
+            </button>
+          </div>
         </div>
       </div>
     </div>
