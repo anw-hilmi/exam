@@ -179,6 +179,10 @@ export default function App() {
   }, [examState]);
 
   const guardReadyRef = useRef(false);
+  const initialScreenRef = useRef({
+    width: window.innerWidth,
+    height: window.innerHeight,
+  });
 
   const persistSession = useCallback((nextState) => {
     setExamState(nextState);
@@ -190,14 +194,22 @@ export default function App() {
     }
   }, []);
 
+  const captureScreenBaseline = useCallback(() => {
+    initialScreenRef.current = {
+      width: window.innerWidth,
+      height: window.innerHeight,
+    };
+  }, []);
+
   const enterFullscreenMode = useCallback(() => {
     guardReadyRef.current = false;
     const elem = document.documentElement;
 
     const enableGuardAfterDelay = () => {
       setTimeout(() => {
+        captureScreenBaseline();
         guardReadyRef.current = true;
-      }, 600);
+      }, 700);
     };
 
     if (elem.requestFullscreen) {
@@ -205,15 +217,17 @@ export default function App() {
         .requestFullscreen()
         .then(enableGuardAfterDelay)
         .catch(() => {
+          captureScreenBaseline();
           guardReadyRef.current = true;
         });
     } else if (elem.webkitRequestFullscreen) {
       elem.webkitRequestFullscreen();
       enableGuardAfterDelay();
     } else {
+      captureScreenBaseline();
       guardReadyRef.current = true;
     }
-  }, []);
+  }, [captureScreenBaseline]);
 
   const triggerExamLock = useCallback(
     (reason) => {
@@ -252,6 +266,48 @@ export default function App() {
       }
     };
 
+    // Deteksi Split Screen / Layar Ganda (menyentuh layar aplikasi sebelah)
+    const handleWindowBlur = () => {
+      const current = examStateRef.current;
+      if (!current.isActive || current.isLocked || !guardReadyRef.current) {
+        return;
+      }
+
+      setTimeout(() => {
+        if (document.hidden) return;
+        const activeTag = document.activeElement?.tagName;
+        // Jika activeElement bukan IFRAME soal, berarti fokus pindah ke jendela/layar lain
+        if (activeTag !== "IFRAME") {
+          triggerExamLock(
+            "Membuka layar ganda (Split Screen) atau berpindah fokus jendela",
+          );
+        }
+      }, 150);
+    };
+
+    // Deteksi perubahan ukuran layar mendadak akibat Split Screen
+    const handleWindowResize = () => {
+      const current = examStateRef.current;
+      if (!current.isActive || current.isLocked || !guardReadyRef.current) {
+        return;
+      }
+
+      const baseWidth = initialScreenRef.current.width;
+      const baseHeight = initialScreenRef.current.height;
+      const widthRatio = window.innerWidth / baseWidth;
+      const heightRatio = window.innerHeight / baseHeight;
+
+      // Abaikan jika hanya keyboard virtual HP yang muncul (lebar tetap, tinggi menyusut < 45%)
+      const isSplitHorizontal = widthRatio < 0.85;
+      const isSplitVertical = heightRatio < 0.52 && widthRatio >= 0.85;
+
+      if (isSplitHorizontal || isSplitVertical) {
+        triggerExamLock(
+          "Terdeteksi mode Layar Terbelah (Split Screen) / perubahan ukuran layar",
+        );
+      }
+    };
+
     const handleContextMenu = (e) => {
       if (examStateRef.current.isActive) {
         e.preventDefault();
@@ -277,12 +333,16 @@ export default function App() {
 
     document.addEventListener("fullscreenchange", handleFullscreenChange);
     document.addEventListener("visibilitychange", handleVisibilityChange);
+    window.addEventListener("blur", handleWindowBlur);
+    window.addEventListener("resize", handleWindowResize);
     document.addEventListener("contextmenu", handleContextMenu);
     document.addEventListener("keydown", handleKeyDown);
 
     return () => {
       document.removeEventListener("fullscreenchange", handleFullscreenChange);
       document.removeEventListener("visibilitychange", handleVisibilityChange);
+      window.removeEventListener("blur", handleWindowBlur);
+      window.removeEventListener("resize", handleWindowResize);
       document.removeEventListener("contextmenu", handleContextMenu);
       document.removeEventListener("keydown", handleKeyDown);
     };
