@@ -266,7 +266,6 @@ export default function App() {
       }
     };
 
-    // Deteksi Split Screen / Layar Ganda (menyentuh layar aplikasi sebelah)
     const handleWindowBlur = () => {
       const current = examStateRef.current;
       if (!current.isActive || current.isLocked || !guardReadyRef.current) {
@@ -276,7 +275,6 @@ export default function App() {
       setTimeout(() => {
         if (document.hidden) return;
         const activeTag = document.activeElement?.tagName;
-        // Jika activeElement bukan IFRAME soal, berarti fokus pindah ke jendela/layar lain
         if (activeTag !== "IFRAME") {
           triggerExamLock(
             "Membuka layar ganda (Split Screen) atau berpindah fokus jendela",
@@ -285,7 +283,6 @@ export default function App() {
       }, 150);
     };
 
-    // Deteksi perubahan ukuran layar mendadak akibat Split Screen
     const handleWindowResize = () => {
       const current = examStateRef.current;
       if (!current.isActive || current.isLocked || !guardReadyRef.current) {
@@ -297,7 +294,6 @@ export default function App() {
       const widthRatio = window.innerWidth / baseWidth;
       const heightRatio = window.innerHeight / baseHeight;
 
-      // Abaikan jika hanya keyboard virtual HP yang muncul (lebar tetap, tinggi menyusut < 45%)
       const isSplitHorizontal = widthRatio < 0.85;
       const isSplitVertical = heightRatio < 0.52 && widthRatio >= 0.85;
 
@@ -419,7 +415,7 @@ export default function App() {
       : null;
 
   return (
-    <div className="bg-slate-50 text-slate-800 min-h-screen flex flex-col antialiased font-sans">
+    <div className="bg-cream-50 text-slate-800 min-h-screen flex flex-col antialiased font-sans">
       <ToastContainer toasts={toasts} />
 
       {!examState.isActive && (
@@ -454,7 +450,7 @@ export default function App() {
             )}
           </main>
 
-          <footer className="py-4 px-4 text-center text-xs text-slate-400 border-t border-slate-200/70 bg-white flex flex-col sm:flex-row items-center justify-center gap-2">
+          <footer className="py-4 px-4 text-center text-xs text-cream-600 border-t border-cream-200 bg-surface flex flex-col sm:flex-row items-center justify-center gap-2">
             <span>ExamGuard Web &bull; Sistem Pengawas Ujian</span>
             {!isProctorRoute && (
               <>
@@ -462,7 +458,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => navigateTo("proctor")}
-                  className="text-slate-400 hover:text-indigo-600 underline transition-colors"
+                  className="text-cream-700 hover:text-cream-900 font-medium underline transition-colors"
                 >
                   Akses Pengawas
                 </button>

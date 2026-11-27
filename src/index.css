@@ -1,1 +1,26 @@
 @import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+
+  /* Palet Warna Utama Cream & Putih Nyaman */
+  --color-cream-50: #faf8f5;
+  --color-cream-100: #f3e8d6;
+  --color-cream-200: #e8d5b7;
+  --color-cream-300: #d6ba8d;
+  --color-cream-600: #8c6239;
+  --color-cream-700: #6f4c2a;
+  --color-cream-800: #54381e;
+  --color-cream-900: #3d2814;
+
+  --color-surface: #ffffff;
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--color-cream-50);
+    color: #1e293b;
+    -webkit-font-smoothing: antialiased;
+  }
+}

@@ -28,12 +28,12 @@ export default function QrCodeDisplay({
     <div className="space-y-2.5">
       <div
         ref={containerRef}
-        className="bg-white p-3 rounded-xl inline-block border border-slate-200 shadow-xs"
+        className="bg-surface p-3 rounded-xl inline-block border border-cream-200 shadow-xs"
       >
         <QRCodeCanvas
           value={value}
           size={180}
-          fgColor={darkColor || "#0f172a"}
+          fgColor={darkColor || "#3d2814"}
           bgColor="#ffffff"
           level="L"
           className="mx-auto rounded-lg"
@@ -43,8 +43,8 @@ export default function QrCodeDisplay({
         <button
           type="button"
           onClick={handleDownload}
-          className={`inline-flex items-center gap-1.5 text-xs font-semibold underline ${
-            buttonColorClass || "text-indigo-600 hover:text-indigo-800"
+          className={`inline-flex items-center gap-1.5 text-xs font-semibold underline transition-colors ${
+            buttonColorClass || "text-cream-700 hover:text-cream-900"
           }`}
         >
           <Download className="w-3.5 h-3.5" />

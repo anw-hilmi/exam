@@ -54,10 +54,10 @@ export default function ProctorGenerator({ onLogout, showToast }) {
 
   return (
     <div className="max-w-2xl mx-auto space-y-6">
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+      <div className="bg-surface rounded-2xl border border-cream-200 shadow-sm p-5 sm:p-6 space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-cream-100">
           <div>
-            <h2 className="text-lg font-bold text-slate-900">
+            <h2 className="text-lg font-bold text-cream-900">
               Generator QR & Tautan Ujian
             </h2>
             <p className="text-sm text-slate-500 mt-0.5">
@@ -67,7 +67,7 @@ export default function ProctorGenerator({ onLogout, showToast }) {
           <button
             type="button"
             onClick={onLogout}
-            className="self-start sm:self-center px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 text-xs font-semibold text-slate-600 transition-all shrink-0"
+            className="self-start sm:self-center px-3.5 py-2 rounded-xl border border-cream-200 bg-cream-50 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 text-xs font-semibold text-cream-800 transition-all shrink-0"
           >
             Kunci Portal
           </button>
@@ -75,7 +75,7 @@ export default function ProctorGenerator({ onLogout, showToast }) {
 
         <form onSubmit={handleGenerate} className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-semibold text-cream-800 uppercase tracking-wider mb-1.5">
               Link Google Form Asli <span className="text-rose-500">*</span>
             </label>
             <div className="relative">
@@ -84,7 +84,7 @@ export default function ProctorGenerator({ onLogout, showToast }) {
                 value={rawUrl}
                 onChange={(e) => setRawUrl(e.target.value)}
                 placeholder="https://docs.google.com/forms/d/e/.../viewform"
-                className="w-full pl-4 pr-10 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all"
+                className="w-full pl-4 pr-10 py-3 rounded-xl border border-cream-200 bg-cream-50/50 text-sm focus:outline-none focus:ring-2 focus:ring-cream-600 focus:bg-surface transition-all"
               />
               {rawUrl && (
                 <button
@@ -94,7 +94,7 @@ export default function ProctorGenerator({ onLogout, showToast }) {
                     setGeneratedData(null);
                   }}
                   title="Hapus Link"
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-cream-600 hover:text-cream-900"
                 >
                   <X className="w-4 h-4" />
                 </button>
@@ -119,7 +119,7 @@ export default function ProctorGenerator({ onLogout, showToast }) {
 
           <button
             type="submit"
-            className="w-full py-3 px-5 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white font-bold text-sm shadow-sm shadow-indigo-200 transition-all flex items-center justify-center gap-2"
+            className="w-full py-3 px-5 rounded-xl bg-cream-700 hover:bg-cream-800 active:scale-[0.99] text-white font-bold text-sm shadow-sm shadow-cream-200 transition-all flex items-center justify-center gap-2"
           >
             <QrCode className="w-4 h-4" />
             Buat QR & Link Ujian
@@ -127,20 +127,20 @@ export default function ProctorGenerator({ onLogout, showToast }) {
         </form>
 
         {generatedData && (
-          <div className="pt-6 border-t border-slate-100 space-y-6">
-            <div className="p-6 rounded-2xl bg-slate-50 border border-slate-200/90 text-center space-y-3">
-              <span className="inline-block px-3 py-1 rounded-full bg-indigo-100 text-indigo-700 text-xs font-bold tracking-wide">
+          <div className="pt-6 border-t border-cream-100 space-y-6">
+            <div className="p-6 rounded-2xl bg-cream-50 border border-cream-200 text-center space-y-3">
+              <span className="inline-block px-3 py-1 rounded-full bg-cream-100 border border-cream-200 text-cream-800 text-xs font-bold tracking-wide">
                 QR CODE UJIAN
               </span>
-              <p className="text-xs text-slate-500">
+              <p className="text-xs text-slate-600">
                 Tampilkan di layar kelas untuk dipindai HP peserta (masuk maupun
                 buka kunci).
               </p>
               <QrCodeDisplay
                 value={generatedData.examPayload}
-                darkColor="#0f172a"
+                darkColor="#3d2814"
                 filename="QR-Ujian.png"
-                buttonColorClass="text-indigo-600 hover:text-indigo-800"
+                buttonColorClass="text-cream-700 hover:text-cream-900"
               />
             </div>
 
@@ -155,7 +155,7 @@ export default function ProctorGenerator({ onLogout, showToast }) {
                   type="text"
                   readOnly
                   value={generatedData.shareableLink}
-                  className="flex-1 px-3 py-2 rounded-lg bg-white border border-emerald-300 text-xs text-slate-700 select-all"
+                  className="flex-1 px-3 py-2 rounded-lg bg-surface border border-emerald-300 text-xs text-slate-700 select-all"
                 />
                 <button
                   type="button"

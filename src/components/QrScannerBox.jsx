@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef } from "react";
 
 export default function QrScannerBox({
   elementId,
@@ -18,14 +18,14 @@ export default function QrScannerBox({
 
     html5QrCode
       .start(
-        { facingMode: 'environment' },
+        { facingMode: "environment" },
         { fps: 10, qrbox: { width: 210, height: 210 } },
         (decodedText) => {
           if (isMounted) {
             onScanSuccess(decodedText);
           }
         },
-        () => {}
+        () => {},
       )
       .catch(() => {
         if (isMounted && onScanError) {
@@ -45,12 +45,14 @@ export default function QrScannerBox({
   }, [elementId, scannerReady, onScanSuccess, onScanError]);
 
   return (
-    <div className="p-3 bg-slate-950 rounded-xl border border-slate-800 mt-3">
+    <div className="p-3 bg-cream-50 rounded-2xl border border-cream-200 mt-3 shadow-xs">
       <div
         id={elementId}
-        className="w-full overflow-hidden rounded-lg [&_video]:rounded-xl [&_video]:object-cover"
+        className="w-full overflow-hidden rounded-xl bg-cream-900 [&_video]:rounded-xl [&_video]:object-cover"
       />
-      <p className="text-xs text-slate-300 text-center mt-2">{helperText}</p>
+      <p className="text-xs font-medium text-cream-800 text-center mt-2.5">
+        {helperText}
+      </p>
     </div>
   );
 }

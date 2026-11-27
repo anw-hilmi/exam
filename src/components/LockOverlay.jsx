@@ -53,8 +53,8 @@ export default function LockOverlay({
   }, [showToast]);
 
   return (
-    <div className="fixed inset-0 z-50 bg-rose-950/95 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
-      <div className="max-w-md w-full bg-white rounded-3xl shadow-2xl border border-rose-200 overflow-hidden">
+    <div className="fixed inset-0 z-50 bg-cream-900/85 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+      <div className="max-w-md w-full bg-surface rounded-3xl shadow-2xl border border-cream-200 overflow-hidden">
         <div className="bg-rose-600 p-6 text-center text-white space-y-2">
           <div className="w-14 h-14 rounded-2xl bg-white/15 mx-auto flex items-center justify-center">
             <ShieldAlert className="w-8 h-8 text-white" />
@@ -79,8 +79,9 @@ export default function LockOverlay({
 
           <div className="space-y-3">
             <p className="text-xs text-slate-600 text-center">
-              Lapor ke pengawas dan pindai ulang <strong>QR Code Ujian</strong>{" "}
-              untuk melanjutkan pengerjaan soal.
+              Lapor ke pengawas dan pindai ulang{" "}
+              <strong className="text-cream-900">QR Code Ujian</strong> untuk
+              melanjutkan pengerjaan soal.
             </p>
 
             <button
@@ -112,11 +113,11 @@ export default function LockOverlay({
             )}
           </div>
 
-          <div className="pt-3 border-t border-slate-100 text-center">
+          <div className="pt-3 border-t border-cream-200 text-center">
             <button
               type="button"
               onClick={onForceExit}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400 hover:text-rose-600 transition-colors"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-cream-600 hover:text-rose-600 transition-colors"
             >
               <LogOut className="w-3.5 h-3.5" />
               Keluar & Reset Sesi Ujian

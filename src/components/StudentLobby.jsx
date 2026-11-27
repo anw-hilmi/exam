@@ -113,13 +113,13 @@ export default function StudentLobby({
 
   return (
     <div className="max-w-xl mx-auto space-y-5">
-      <div className="bg-white rounded-2xl border border-slate-200/90 shadow-sm overflow-hidden">
-        <div className="p-5 sm:p-6 border-b border-slate-100 flex items-start gap-3">
-          <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0 mt-0.5">
+      <div className="bg-surface rounded-2xl border border-cream-200 shadow-sm overflow-hidden">
+        <div className="p-5 sm:p-6 bg-cream-50/60 border-b border-cream-200 flex items-start gap-3">
+          <div className="w-10 h-10 rounded-xl bg-cream-100 border border-cream-200 text-cream-700 flex items-center justify-center shrink-0 mt-0.5">
             <GraduationCap className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-lg font-bold text-slate-900">
+            <h2 className="text-lg font-bold text-cream-900">
               Masuk Ruang Ujian
             </h2>
             <p className="text-sm text-slate-500 mt-0.5">
@@ -147,7 +147,7 @@ export default function StudentLobby({
               <button
                 type="button"
                 onClick={handleResetScan}
-                className="px-2.5 py-1.5 rounded-lg bg-white hover:bg-emerald-100/70 text-emerald-700 border border-emerald-200 text-xs font-semibold inline-flex items-center gap-1 shrink-0 transition-all"
+                className="px-2.5 py-1.5 rounded-lg bg-surface hover:bg-emerald-100/70 text-emerald-700 border border-emerald-200 text-xs font-semibold inline-flex items-center gap-1 shrink-0 transition-all"
               >
                 <RefreshCw className="w-3.5 h-3.5" />
                 Scan Ulang
@@ -158,7 +158,7 @@ export default function StudentLobby({
               <button
                 type="button"
                 onClick={handleToggleScanner}
-                className="w-full py-3.5 px-4 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold text-sm border border-indigo-200 transition-all flex items-center justify-center gap-2.5"
+                className="w-full py-3.5 px-4 rounded-xl bg-cream-100 hover:bg-cream-200/80 text-cream-800 font-semibold text-sm border border-cream-200 transition-all flex items-center justify-center gap-2.5"
               >
                 {isScanning ? (
                   <>
@@ -185,23 +185,28 @@ export default function StudentLobby({
             </div>
           )}
 
-          <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1.5">
-            <p className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-              <AlertTriangle className="w-4 h-4 text-amber-500 shrink-0" />
+          <div className="p-3.5 rounded-xl bg-cream-50 border border-cream-200 space-y-1.5">
+            <p className="text-xs font-bold text-cream-900 flex items-center gap-1.5">
+              <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
               Sistem Pengawasan Aktif:
             </p>
             <ul className="text-xs text-slate-600 space-y-1 pl-5 list-disc">
               <li>
                 Layar otomatis masuk mode{" "}
-                <strong>Layar Penuh (Fullscreen)</strong>.
+                <strong className="text-cream-900">
+                  Layar Penuh (Fullscreen)
+                </strong>
+                .
               </li>
               <li>
                 Jika keluar layar penuh, pindah tab, atau me-refresh halaman,
-                layar soal akan <strong>TERKUNCI OTOMATIS</strong>.
+                layar soal akan{" "}
+                <strong className="text-cream-900">TERKUNCI OTOMATIS</strong>.
               </li>
               <li>
                 Untuk membuka kunci, peserta wajib memindai ulang{" "}
-                <strong>QR Code Ujian</strong> di depan kelas.
+                <strong className="text-cream-900">QR Code Ujian</strong> di
+                depan kelas.
               </li>
             </ul>
           </div>
@@ -212,8 +217,8 @@ export default function StudentLobby({
             onClick={handleStartClick}
             className={`w-full py-3.5 px-5 rounded-xl font-bold text-sm transition-all flex items-center justify-center gap-2 ${
               isDataReady
-                ? "bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white shadow-md shadow-indigo-200 cursor-pointer"
-                : "bg-slate-200 text-slate-400 cursor-not-allowed"
+                ? "bg-cream-700 hover:bg-cream-800 active:scale-[0.99] text-white shadow-md shadow-cream-200 cursor-pointer"
+                : "bg-cream-100 text-cream-300 border border-cream-200 cursor-not-allowed"
             }`}
           >
             <Play className="w-4 h-4 fill-current" />

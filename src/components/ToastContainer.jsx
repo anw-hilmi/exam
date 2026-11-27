@@ -4,7 +4,7 @@ export default function ToastContainer({ toasts }) {
   const styles = {
     success: "bg-emerald-600 text-white border-emerald-500",
     error: "bg-rose-600 text-white border-rose-500",
-    info: "bg-slate-800 text-white border-slate-700",
+    info: "bg-cream-800 text-cream-50 border-cream-700",
   };
 
   const icons = {
@@ -14,7 +14,7 @@ export default function ToastContainer({ toasts }) {
   };
 
   return (
-    <div className="fixed top-4 right-4 z-[9999] flex flex-col gap-2 max-w-xs sm:max-w-sm pointer-events-none">
+    <div className="fixed top-4 right-4 z-9999 flex flex-col gap-2 max-w-xs sm:max-w-sm pointer-events-none">
       {toasts.map((toast) => (
         <div
           key={toast.id}
