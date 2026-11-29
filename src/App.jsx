@@ -1,5 +1,12 @@
 import { useState, useEffect, useRef, useCallback } from "react";
-import { ref, set, remove, onValue, onDisconnect } from "firebase/database";
+import {
+  ref,
+  set,
+  update,
+  remove,
+  onValue,
+  onDisconnect,
+} from "firebase/database";
 import { getDbByClass } from "./utils/firebase";
 import {
   STORAGE_KEY,
@@ -101,7 +108,7 @@ function getInitialExamState(initialParams) {
 export default function App() {
   const scannerReady = useExternalScript(
     "https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js",
-    "Html5Qrcode"
+    "Html5Qrcode",
   );
 
   const checkIsProctorRoute = useCallback(() => {
@@ -114,13 +121,22 @@ export default function App() {
 
   const [isProctorRoute, setIsProctorRoute] = useState(checkIsProctorRoute);
   const [isProctorAuthenticated, setIsProctorAuthenticated] = useState(
-    () => sessionStorage.getItem(PROCTOR_AUTH_KEY) === "true"
+    () => sessionStorage.getItem(PROCTOR_AUTH_KEY) === "true",
   );
 
   const [initialParams] = useState(getInitialExamParams);
   const [lobbyUrl, setLobbyUrl] = useState(initialParams.url);
   const [selectedClass, setSelectedClass] = useState(getInitialClassParam);
   const [isFinishModalOpen, setIsFinishModalOpen] = useState(false);
+
+  const [examState, setExamState] = useState(() =>
+    getInitialExamState(initialParams),
+  );
+
+  const examStateRef = useRef(examState);
+  useEffect(() => {
+    examStateRef.current = examState;
+  }, [examState]);
 
   useEffect(() => {
     const handleLocationChange = () => {
@@ -137,13 +153,30 @@ export default function App() {
   useEffect(() => {
     if (isProctorRoute) return;
     const url = new URL(window.location.href);
-    if (selectedClass) {
-      url.searchParams.set("kelas", selectedClass);
+    const activeClass = examState.isActive
+      ? examState.studentClass
+      : selectedClass;
+
+    if (activeClass) {
+      url.searchParams.set("kelas", activeClass);
     } else {
       url.searchParams.delete("kelas");
     }
+
+    if (examState.isActive && examState.isLocked) {
+      url.searchParams.set("status", "terblokir");
+    } else {
+      url.searchParams.delete("status");
+    }
+
     window.history.replaceState({}, "", url.toString());
-  }, [selectedClass, isProctorRoute]);
+  }, [
+    selectedClass,
+    examState.isActive,
+    examState.studentClass,
+    examState.isLocked,
+    isProctorRoute,
+  ]);
 
   const navigateTo = useCallback((target) => {
     if (target === "proctor") {
@@ -179,7 +212,7 @@ export default function App() {
             type: "success",
           },
         ]
-      : []
+      : [],
   );
 
   useEffect(() => {
@@ -198,9 +231,31 @@ export default function App() {
     }, 3500);
   }, []);
 
-  const [examState, setExamState] = useState(() =>
-    getInitialExamState(initialParams)
-  );
+  useEffect(() => {
+    if (!examState.isActive || !examState.studentClass) return;
+
+    const targetDb = getDbByClass(examState.studentClass);
+    const studentId = getStudentSessionId();
+    const presenceRef = ref(
+      targetDb,
+      `active_students/${examState.studentClass}/${studentId}`,
+    );
+    const connectedRef = ref(targetDb, ".info/connected");
+
+    const unsubscribe = onValue(connectedRef, (snap) => {
+      if (snap.val() === true) {
+        onDisconnect(presenceRef).remove();
+        set(presenceRef, {
+          status: examStateRef.current.isLocked ? "locked" : "active",
+          joinedAt: examStateRef.current.startTime || Date.now(),
+        });
+      }
+    });
+
+    return () => {
+      unsubscribe();
+    };
+  }, [examState.isActive, examState.studentClass]);
 
   useEffect(() => {
     if (!examState.isActive || !examState.studentClass) return;
@@ -209,35 +264,13 @@ export default function App() {
     const studentId = getStudentSessionId();
     const presenceRef = ref(
       targetDb,
-      `active_students/${examState.studentClass}/${studentId}`
+      `active_students/${examState.studentClass}/${studentId}`,
     );
-    const connectedRef = ref(targetDb, ".info/connected");
 
-    const unsubscribe = onValue(connectedRef, (snap) => {
-      if (snap.val() === true) {
-        onDisconnect(presenceRef).remove();
-        set(presenceRef, {
-          status: examState.isLocked ? "locked" : "active",
-          joinedAt: examState.startTime || Date.now(),
-        });
-      }
-    });
-
-    return () => {
-      unsubscribe();
-      remove(presenceRef).catch(() => {});
-    };
-  }, [
-    examState.isActive,
-    examState.studentClass,
-    examState.isLocked,
-    examState.startTime,
-  ]);
-
-  const examStateRef = useRef(examState);
-  useEffect(() => {
-    examStateRef.current = examState;
-  }, [examState]);
+    update(presenceRef, {
+      status: examState.isLocked ? "locked" : "active",
+    }).catch(() => {});
+  }, [examState.isActive, examState.studentClass, examState.isLocked]);
 
   const guardReadyRef = useRef(false);
   const initialScreenRef = useRef({
@@ -298,6 +331,15 @@ export default function App() {
       guardReadyRef.current = false;
       const timeStr = new Date().toTimeString().split(" ")[0];
 
+      if (current.studentClass) {
+        const targetDb = getDbByClass(current.studentClass);
+        const studentId = getStudentSessionId();
+        update(
+          ref(targetDb, `active_students/${current.studentClass}/${studentId}`),
+          { status: "locked" },
+        ).catch(() => {});
+      }
+
       const nextState = {
         ...current,
         isLocked: true,
@@ -305,7 +347,7 @@ export default function App() {
       };
       persistSession(nextState);
     },
-    [persistSession]
+    [persistSession],
   );
 
   useEffect(() => {
@@ -338,7 +380,7 @@ export default function App() {
         const activeTag = document.activeElement?.tagName;
         if (activeTag !== "IFRAME") {
           triggerExamLock(
-            "Membuka layar ganda (Split Screen) atau berpindah fokus jendela"
+            "Membuka layar ganda (Split Screen) atau berpindah fokus jendela",
           );
         }
       }, 150);
@@ -360,7 +402,7 @@ export default function App() {
 
       if (isSplitHorizontal || isSplitVertical) {
         triggerExamLock(
-          "Terdeteksi mode Layar Terbelah (Split Screen) / perubahan ukuran layar"
+          "Terdeteksi mode Layar Terbelah (Split Screen) / perubahan ukuran layar",
         );
       }
     };
@@ -430,7 +472,7 @@ export default function App() {
       persistSession(nextState);
       enterFullscreenMode();
     },
-    [persistSession, enterFullscreenMode, showToast]
+    [persistSession, enterFullscreenMode, showToast],
   );
 
   const handleUnlockSuccess = useCallback(() => {
@@ -453,8 +495,8 @@ export default function App() {
       remove(
         ref(
           targetDb,
-          `active_students/${examStateRef.current.studentClass}/${studentId}`
-        )
+          `active_students/${examStateRef.current.studentClass}/${studentId}`,
+        ),
       ).catch(() => {});
     }
 
@@ -465,6 +507,7 @@ export default function App() {
     const cleanUrl = new URL(window.location.href);
     cleanUrl.hash = "";
     cleanUrl.searchParams.delete("kelas");
+    cleanUrl.searchParams.delete("status");
     window.history.replaceState({}, "", cleanUrl.toString());
 
     setLobbyUrl("");
@@ -481,7 +524,7 @@ export default function App() {
 
     showToast(
       "Sesi ujian selesai. Pindai ulang QR untuk ujian berikutnya.",
-      "success"
+      "success",
     );
   }, [persistSession, showToast]);
 
