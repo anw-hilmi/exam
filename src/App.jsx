@@ -44,6 +44,11 @@ function getInitialExamParams() {
   return { hasHash: false, url: "" };
 }
 
+function getInitialClassParam() {
+  const params = new URLSearchParams(window.location.search);
+  return params.get("kelas") || "";
+}
+
 function getInitialExamState(initialParams) {
   sessionStorage.removeItem(STORAGE_KEY);
   const saved = localStorage.getItem(STORAGE_KEY);
@@ -96,7 +101,7 @@ function getInitialExamState(initialParams) {
 export default function App() {
   const scannerReady = useExternalScript(
     "https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js",
-    "Html5Qrcode",
+    "Html5Qrcode"
   );
 
   const checkIsProctorRoute = useCallback(() => {
@@ -109,12 +114,12 @@ export default function App() {
 
   const [isProctorRoute, setIsProctorRoute] = useState(checkIsProctorRoute);
   const [isProctorAuthenticated, setIsProctorAuthenticated] = useState(
-    () => sessionStorage.getItem(PROCTOR_AUTH_KEY) === "true",
+    () => sessionStorage.getItem(PROCTOR_AUTH_KEY) === "true"
   );
 
   const [initialParams] = useState(getInitialExamParams);
   const [lobbyUrl, setLobbyUrl] = useState(initialParams.url);
-  const [selectedClass, setSelectedClass] = useState("");
+  const [selectedClass, setSelectedClass] = useState(getInitialClassParam);
   const [isFinishModalOpen, setIsFinishModalOpen] = useState(false);
 
   useEffect(() => {
@@ -128,6 +133,17 @@ export default function App() {
       window.removeEventListener("hashchange", handleLocationChange);
     };
   }, [checkIsProctorRoute]);
+
+  useEffect(() => {
+    if (isProctorRoute) return;
+    const url = new URL(window.location.href);
+    if (selectedClass) {
+      url.searchParams.set("kelas", selectedClass);
+    } else {
+      url.searchParams.delete("kelas");
+    }
+    window.history.replaceState({}, "", url.toString());
+  }, [selectedClass, isProctorRoute]);
 
   const navigateTo = useCallback((target) => {
     if (target === "proctor") {
@@ -163,7 +179,7 @@ export default function App() {
             type: "success",
           },
         ]
-      : [],
+      : []
   );
 
   useEffect(() => {
@@ -183,7 +199,7 @@ export default function App() {
   }, []);
 
   const [examState, setExamState] = useState(() =>
-    getInitialExamState(initialParams),
+    getInitialExamState(initialParams)
   );
 
   useEffect(() => {
@@ -193,7 +209,7 @@ export default function App() {
     const studentId = getStudentSessionId();
     const presenceRef = ref(
       targetDb,
-      `active_students/${examState.studentClass}/${studentId}`,
+      `active_students/${examState.studentClass}/${studentId}`
     );
     const connectedRef = ref(targetDb, ".info/connected");
 
@@ -289,7 +305,7 @@ export default function App() {
       };
       persistSession(nextState);
     },
-    [persistSession],
+    [persistSession]
   );
 
   useEffect(() => {
@@ -322,7 +338,7 @@ export default function App() {
         const activeTag = document.activeElement?.tagName;
         if (activeTag !== "IFRAME") {
           triggerExamLock(
-            "Membuka layar ganda (Split Screen) atau berpindah fokus jendela",
+            "Membuka layar ganda (Split Screen) atau berpindah fokus jendela"
           );
         }
       }, 150);
@@ -344,7 +360,7 @@ export default function App() {
 
       if (isSplitHorizontal || isSplitVertical) {
         triggerExamLock(
-          "Terdeteksi mode Layar Terbelah (Split Screen) / perubahan ukuran layar",
+          "Terdeteksi mode Layar Terbelah (Split Screen) / perubahan ukuran layar"
         );
       }
     };
@@ -414,7 +430,7 @@ export default function App() {
       persistSession(nextState);
       enterFullscreenMode();
     },
-    [persistSession, enterFullscreenMode, showToast],
+    [persistSession, enterFullscreenMode, showToast]
   );
 
   const handleUnlockSuccess = useCallback(() => {
@@ -437,8 +453,8 @@ export default function App() {
       remove(
         ref(
           targetDb,
-          `active_students/${examStateRef.current.studentClass}/${studentId}`,
-        ),
+          `active_students/${examStateRef.current.studentClass}/${studentId}`
+        )
       ).catch(() => {});
     }
 
@@ -446,9 +462,10 @@ export default function App() {
       document.exitFullscreen().catch(() => {});
     }
 
-    if (window.location.hash.startsWith("#exam=")) {
-      window.history.replaceState({}, "", window.location.pathname);
-    }
+    const cleanUrl = new URL(window.location.href);
+    cleanUrl.hash = "";
+    cleanUrl.searchParams.delete("kelas");
+    window.history.replaceState({}, "", cleanUrl.toString());
 
     setLobbyUrl("");
     setSelectedClass("");
@@ -464,7 +481,7 @@ export default function App() {
 
     showToast(
       "Sesi ujian selesai. Pindai ulang QR untuk ujian berikutnya.",
-      "success",
+      "success"
     );
   }, [persistSession, showToast]);
 
