@@ -254,8 +254,8 @@ export default function App() {
       if (snap.val() === true) {
         onDisconnect(presenceRef).remove();
         set(presenceRef, {
-          status: examStateRef.current.isLocked ? "locked" : "active",
-          joinedAt: examStateRef.current.startTime || Date.now(),
+          status: examState.isLocked ? "locked" : "active",
+          joinedAt: examState.startTime || Date.now(),
         });
       }
     });
@@ -263,22 +263,12 @@ export default function App() {
     return () => {
       unsubscribe();
     };
-  }, [examState.isActive, examState.studentClass]);
-
-  useEffect(() => {
-    if (!examState.isActive || !examState.studentClass) return;
-
-    const targetDb = getDbByClass(examState.studentClass);
-    const studentId = getStudentSessionId();
-    const presenceRef = ref(
-      targetDb,
-      `active_students/${examState.studentClass}/${studentId}`,
-    );
-
-    update(presenceRef, {
-      status: examState.isLocked ? "locked" : "active",
-    }).catch(() => {});
-  }, [examState.isActive, examState.studentClass, examState.isLocked]);
+  }, [
+    examState.isActive,
+    examState.studentClass,
+    examState.isLocked,
+    examState.startTime,
+  ]);
 
   const guardReadyRef = useRef(false);
   const initialScreenRef = useRef({
