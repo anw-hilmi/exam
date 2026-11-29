@@ -53,7 +53,15 @@ function getInitialExamParams() {
 
 function getInitialClassParam() {
   const params = new URLSearchParams(window.location.search);
-  return params.get("kelas") || "";
+  const fromUrl = params.get("kelas");
+  if (fromUrl) return fromUrl;
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+    return saved.studentClass || "";
+  } catch {
+    return "";
+  }
 }
 
 function getInitialExamState(initialParams) {
