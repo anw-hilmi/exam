@@ -9,10 +9,13 @@ import {
   RefreshCw,
 } from "lucide-react";
 import QrScannerBox from "./QrScannerBox";
+import { ALL_CLASSES } from "../utils/firebase";
 
 export default function StudentLobby({
   formUrl,
   setFormUrl,
+  selectedClass,
+  setSelectedClass,
   onStartExam,
   scannerReady,
   showToast,
@@ -43,10 +46,7 @@ export default function StudentLobby({
             scanLockRef.current = true;
             setFormUrl(data.url);
             setIsScanning(false);
-            showToast(
-              "QR Code berhasil dipindai! Silakan klik Mulai Ujian.",
-              "success",
-            );
+            showToast("QR Code berhasil dipindai!", "success");
             return;
           }
         } catch {
@@ -60,10 +60,7 @@ export default function StudentLobby({
           scanLockRef.current = true;
           setFormUrl(data.url);
           setIsScanning(false);
-          showToast(
-            "QR Code berhasil dipindai! Silakan klik Mulai Ujian.",
-            "success",
-          );
+          showToast("QR Code berhasil dipindai!", "success");
           return;
         }
       } catch {
@@ -78,25 +75,16 @@ export default function StudentLobby({
         scanLockRef.current = true;
         setFormUrl(decodedText);
         setIsScanning(false);
-        showToast(
-          "QR Code berhasil dipindai! Silakan klik Mulai Ujian.",
-          "success",
-        );
+        showToast("QR Code berhasil dipindai!", "success");
       } else {
-        showToast(
-          "QR Code tidak valid. Pastikan Anda memindai QR Ujian.",
-          "error",
-        );
+        showToast("QR Code tidak valid.", "error");
       }
     },
     [setFormUrl, showToast],
   );
 
   const handleScanError = useCallback(() => {
-    showToast(
-      "Kamera tidak dapat diakses. Pastikan izin kamera pada browser sudah diaktifkan.",
-      "error",
-    );
+    showToast("Kamera tidak dapat diakses.", "error");
     setIsScanning(false);
   }, [showToast]);
 
@@ -105,11 +93,16 @@ export default function StudentLobby({
       showToast("Silakan pindai QR Code Ujian terlebih dahulu.", "error");
       return;
     }
+    if (!selectedClass) {
+      showToast("Silakan pilih kelas terlebih dahulu.", "error");
+      return;
+    }
     setIsScanning(false);
-    onStartExam({ url: formUrl });
+    onStartExam({ url: formUrl, studentClass: selectedClass });
   };
 
   const isDataReady = Boolean(formUrl);
+  const canStart = isDataReady && Boolean(selectedClass);
 
   return (
     <div className="max-w-xl mx-auto space-y-5">
@@ -123,7 +116,7 @@ export default function StudentLobby({
               Masuk Ruang Ujian
             </h2>
             <p className="text-sm text-slate-500 mt-0.5">
-              Pindai QR Code yang diberikan pengawas untuk memuat soal ujian.
+              Pindai QR Code dan pilih kelas untuk memuat soal ujian.
             </p>
           </div>
         </div>
@@ -138,8 +131,8 @@ export default function StudentLobby({
                     QR Code Berhasil Terbaca!
                   </p>
                   <p className="text-xs text-emerald-700 leading-relaxed">
-                    Data ujian sudah siap. Tekan tombol{" "}
-                    <strong>Mulai Ujian</strong> di bawah untuk membuka soal.
+                    Pilih kelas Anda di bawah, lalu tekan{" "}
+                    <strong>Mulai Ujian</strong>.
                   </p>
                 </div>
               </div>
@@ -176,7 +169,7 @@ export default function StudentLobby({
               {isScanning && (
                 <QrScannerBox
                   elementId="student-qr-reader"
-                  helperText="Arahkan kamera ke QR Code Ujian yang diberikan pengawas"
+                  helperText="Arahkan kamera ke QR Code Ujian"
                   onScanSuccess={handleScanSuccess}
                   onScanError={handleScanError}
                   scannerReady={scannerReady}
@@ -184,6 +177,24 @@ export default function StudentLobby({
               )}
             </div>
           )}
+
+          <div>
+            <label className="block text-xs font-bold text-cream-900 uppercase tracking-wider mb-1.5">
+              Pilih Kelas <span className="text-rose-500">*</span>
+            </label>
+            <select
+              value={selectedClass}
+              onChange={(e) => setSelectedClass(e.target.value)}
+              className="w-full px-4 py-3 rounded-xl border border-cream-200 bg-cream-50/50 text-sm font-medium text-cream-900 focus:outline-none focus:ring-2 focus:ring-cream-600 focus:bg-surface transition-all"
+            >
+              <option value="">-- Pilih Kelas Anda --</option>
+              {ALL_CLASSES.map((cls) => (
+                <option key={cls} value={cls}>
+                  Kelas {cls}
+                </option>
+              ))}
+            </select>
+          </div>
 
           <div className="p-3.5 rounded-xl bg-cream-50 border border-cream-200 space-y-1.5">
             <p className="text-xs font-bold text-cream-900 flex items-center gap-1.5">
@@ -213,10 +224,10 @@ export default function StudentLobby({
 
           <button
             type="button"
-            disabled={!isDataReady}
+            disabled={!canStart}
             onClick={handleStartClick}
             className={`w-full py-3.5 px-5 rounded-xl font-bold text-sm transition-all flex items-center justify-center gap-2 ${
-              isDataReady
+              canStart
                 ? "bg-cream-700 hover:bg-cream-800 active:scale-[0.99] text-white shadow-md shadow-cream-200 cursor-pointer"
                 : "bg-cream-100 text-cream-300 border border-cream-200 cursor-not-allowed"
             }`}

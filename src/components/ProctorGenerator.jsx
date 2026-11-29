@@ -1,5 +1,21 @@
-import { useState } from "react";
-import { Link2, Check, Copy, QrCode, AlertTriangle, X } from "lucide-react";
+import { useState, useEffect } from "react";
+import {
+  Link2,
+  Check,
+  Copy,
+  QrCode,
+  AlertTriangle,
+  X,
+  Users,
+} from "lucide-react";
+import { ref, onValue } from "firebase/database";
+import {
+  db1,
+  db2,
+  FIREBASE_1_CLASSES,
+  FIREBASE_2_CLASSES,
+  ALL_CLASSES,
+} from "../utils/firebase";
 import QrCodeDisplay from "./QrCodeDisplay";
 import { normalizeGoogleFormUrl, copyToClipboard } from "../utils/examHelpers";
 
@@ -7,6 +23,52 @@ export default function ProctorGenerator({ onLogout, showToast }) {
   const [rawUrl, setRawUrl] = useState("");
   const [generatedData, setGeneratedData] = useState(null);
   const [copiedLink, setCopiedLink] = useState(false);
+  const [classStats, setClassStats] = useState({});
+
+  useEffect(() => {
+    const parseStats = (data, classList) => {
+      const result = {};
+      classList.forEach((cls) => {
+        const students = data[cls] ? Object.values(data[cls]) : [];
+        const locked = students.filter((s) => s.status === "locked").length;
+        result[cls] = {
+          total: students.length,
+          locked,
+        };
+      });
+      return result;
+    };
+
+    const unsub1 = onValue(ref(db1, "active_students"), (snapshot) => {
+      const data = snapshot.val() || {};
+      setClassStats((prev) => ({
+        ...prev,
+        ...parseStats(data, FIREBASE_1_CLASSES),
+      }));
+    });
+
+    const unsub2 = onValue(ref(db2, "active_students"), (snapshot) => {
+      const data = snapshot.val() || {};
+      setClassStats((prev) => ({
+        ...prev,
+        ...parseStats(data, FIREBASE_2_CLASSES),
+      }));
+    });
+
+    return () => {
+      unsub1();
+      unsub2();
+    };
+  }, []);
+
+  const totalActive = Object.values(classStats).reduce(
+    (sum, item) => sum + (item?.total || 0),
+    0,
+  );
+  const totalLocked = Object.values(classStats).reduce(
+    (sum, item) => sum + (item?.locked || 0),
+    0,
+  );
 
   const isShortlink = rawUrl.includes("forms.gle");
 
@@ -54,6 +116,57 @@ export default function ProctorGenerator({ onLogout, showToast }) {
 
   return (
     <div className="max-w-2xl mx-auto space-y-6">
+      <div className="bg-surface rounded-2xl border border-cream-200 shadow-sm p-5 sm:p-6 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Users className="w-5 h-5 text-cream-700" />
+            <h3 className="text-base font-bold text-cream-900">
+              Peserta Aktif Ujian
+            </h3>
+          </div>
+          <div className="flex items-center gap-2">
+            {totalLocked > 0 && (
+              <span className="px-3 py-1 rounded-full bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold">
+                Terkunci: {totalLocked}
+              </span>
+            )}
+            <span className="px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold">
+              Total Online: {totalActive} Siswa
+            </span>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+          {ALL_CLASSES.map((cls) => {
+            const stat = classStats[cls] || { total: 0, locked: 0 };
+            return (
+              <div
+                key={cls}
+                className={`p-3 rounded-xl border flex items-center justify-between ${
+                  stat.locked > 0
+                    ? "bg-rose-50/60 border-rose-200"
+                    : "bg-cream-50 border-cream-200"
+                }`}
+              >
+                <div>
+                  <span className="text-xs font-bold text-cream-800 block">
+                    Kelas {cls}
+                  </span>
+                  {stat.locked > 0 && (
+                    <span className="text-[11px] font-semibold text-rose-600">
+                      {stat.locked} Terkunci
+                    </span>
+                  )}
+                </div>
+                <span className="text-sm font-extrabold text-cream-900">
+                  {stat.total}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
       <div className="bg-surface rounded-2xl border border-cream-200 shadow-sm p-5 sm:p-6 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-cream-100">
           <div>
@@ -110,8 +223,7 @@ export default function ProctorGenerator({ onLogout, showToast }) {
                     docs.google.com/forms/...
                   </code>
                   ), bukan link pendek{" "}
-                  <code className="bg-amber-100 px-1 rounded">forms.gle</code>,
-                  agar tidak diblokir saat ditampilkan di layar ujian.
+                  <code className="bg-amber-100 px-1 rounded">forms.gle</code>.
                 </span>
               </div>
             )}
@@ -133,8 +245,7 @@ export default function ProctorGenerator({ onLogout, showToast }) {
                 QR CODE UJIAN
               </span>
               <p className="text-xs text-slate-600">
-                Tampilkan di layar kelas untuk dipindai HP peserta (masuk maupun
-                buka kunci).
+                Tampilkan di layar kelas untuk dipindai HP peserta.
               </p>
               <QrCodeDisplay
                 value={generatedData.examPayload}

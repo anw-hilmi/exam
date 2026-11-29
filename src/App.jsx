@@ -1,4 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from "react";
+import { ref, set, remove, onValue, onDisconnect } from "firebase/database";
+import { getDbByClass } from "./utils/firebase";
 import {
   STORAGE_KEY,
   PROCTOR_AUTH_KEY,
@@ -14,7 +16,16 @@ import ExamWorkspace from "./components/ExamWorkspace";
 import LockOverlay from "./components/LockOverlay";
 import FinishExamModal from "./components/FinishExamModal";
 
-const SESSION_MAX_AGE_MS = 60 * 60 * 1000; // Otomatis reset setelah 1 jam
+const SESSION_MAX_AGE_MS = 60 * 60 * 1000;
+
+function getStudentSessionId() {
+  let id = localStorage.getItem("examguard_device_id");
+  if (!id) {
+    id = `stu_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+    localStorage.setItem("examguard_device_id", id);
+  }
+  return id;
+}
 
 function getInitialExamParams() {
   const hash = window.location.hash;
@@ -76,6 +87,7 @@ function getInitialExamState(initialParams) {
     isActive: false,
     isLocked: false,
     formUrl: "",
+    studentClass: "",
     violations: [],
     startTime: null,
   };
@@ -102,6 +114,7 @@ export default function App() {
 
   const [initialParams] = useState(getInitialExamParams);
   const [lobbyUrl, setLobbyUrl] = useState(initialParams.url);
+  const [selectedClass, setSelectedClass] = useState("");
   const [isFinishModalOpen, setIsFinishModalOpen] = useState(false);
 
   useEffect(() => {
@@ -172,6 +185,38 @@ export default function App() {
   const [examState, setExamState] = useState(() =>
     getInitialExamState(initialParams),
   );
+
+  useEffect(() => {
+    if (!examState.isActive || !examState.studentClass) return;
+
+    const targetDb = getDbByClass(examState.studentClass);
+    const studentId = getStudentSessionId();
+    const presenceRef = ref(
+      targetDb,
+      `active_students/${examState.studentClass}/${studentId}`,
+    );
+    const connectedRef = ref(targetDb, ".info/connected");
+
+    const unsubscribe = onValue(connectedRef, (snap) => {
+      if (snap.val() === true) {
+        onDisconnect(presenceRef).remove();
+        set(presenceRef, {
+          status: examState.isLocked ? "locked" : "active",
+          joinedAt: examState.startTime || Date.now(),
+        });
+      }
+    });
+
+    return () => {
+      unsubscribe();
+      remove(presenceRef).catch(() => {});
+    };
+  }, [
+    examState.isActive,
+    examState.studentClass,
+    examState.isLocked,
+    examState.startTime,
+  ]);
 
   const examStateRef = useRef(examState);
   useEffect(() => {
@@ -345,7 +390,7 @@ export default function App() {
   }, [triggerExamLock, showToast]);
 
   const handleStartExam = useCallback(
-    ({ url }) => {
+    ({ url, studentClass }) => {
       if (!url) {
         showToast("Silakan pindai QR Code Ujian terlebih dahulu.", "error");
         return;
@@ -361,6 +406,7 @@ export default function App() {
         isActive: true,
         isLocked: false,
         formUrl: formattedUrl,
+        studentClass,
         violations: [],
         startTime: Date.now(),
       };
@@ -385,6 +431,17 @@ export default function App() {
     guardReadyRef.current = false;
     setIsFinishModalOpen(false);
 
+    if (examStateRef.current.studentClass) {
+      const targetDb = getDbByClass(examStateRef.current.studentClass);
+      const studentId = getStudentSessionId();
+      remove(
+        ref(
+          targetDb,
+          `active_students/${examStateRef.current.studentClass}/${studentId}`,
+        ),
+      ).catch(() => {});
+    }
+
     if (document.fullscreenElement && document.exitFullscreen) {
       document.exitFullscreen().catch(() => {});
     }
@@ -394,11 +451,13 @@ export default function App() {
     }
 
     setLobbyUrl("");
+    setSelectedClass("");
 
     persistSession({
       isActive: false,
       isLocked: false,
       formUrl: "",
+      studentClass: "",
       violations: [],
       startTime: null,
     });
@@ -443,6 +502,8 @@ export default function App() {
               <StudentLobby
                 formUrl={lobbyUrl}
                 setFormUrl={setLobbyUrl}
+                selectedClass={selectedClass}
+                setSelectedClass={setSelectedClass}
                 onStartExam={handleStartExam}
                 scannerReady={scannerReady}
                 showToast={showToast}
