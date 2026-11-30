@@ -53,7 +53,7 @@ function getInitialExamParams() {
 
 function getInitialClassParam() {
   const params = new URLSearchParams(window.location.search);
-  const fromUrl = params.get("kelas");
+  const fromUrl = params.get("ruangan");
   if (fromUrl) return fromUrl;
 
   try {
@@ -166,9 +166,9 @@ export default function App() {
       : selectedClass;
 
     if (activeClass) {
-      url.searchParams.set("kelas", activeClass);
+      url.searchParams.set("ruangan", activeClass);
     } else {
-      url.searchParams.delete("kelas");
+      url.searchParams.delete("ruangan");
     }
 
     if (examState.isActive && examState.isLocked) {
@@ -504,7 +504,7 @@ export default function App() {
 
     const cleanUrl = new URL(window.location.href);
     cleanUrl.hash = "";
-    cleanUrl.searchParams.delete("kelas");
+    cleanUrl.searchParams.delete("ruangan");
     cleanUrl.searchParams.delete("status");
     window.history.replaceState({}, "", cleanUrl.toString());
 

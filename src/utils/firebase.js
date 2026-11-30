@@ -27,8 +27,8 @@ const app2 = initializeApp(firebaseConfig2, "firebase2");
 export const db1 = getDatabase(app1);
 export const db2 = getDatabase(app2);
 
-export const FIREBASE_1_CLASSES = ["7A", "7B", "8A"];
-export const FIREBASE_2_CLASSES = ["8B", "9A", "9B"];
+export const FIREBASE_1_CLASSES = ["1", "2", "3"];
+export const FIREBASE_2_CLASSES = ["4", "5", "6"];
 
 export const ALL_CLASSES = [...FIREBASE_1_CLASSES, ...FIREBASE_2_CLASSES];
 

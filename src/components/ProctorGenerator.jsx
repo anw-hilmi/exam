@@ -150,7 +150,7 @@ export default function ProctorGenerator({ onLogout, showToast }) {
               >
                 <div>
                   <span className="text-xs font-bold text-cream-800 block">
-                    Kelas {cls}
+                    Ruangan {cls}
                   </span>
                   {stat.locked > 0 && (
                     <span className="text-[11px] font-semibold text-rose-600">

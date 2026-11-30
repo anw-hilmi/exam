@@ -94,7 +94,7 @@ export default function StudentLobby({
       return;
     }
     if (!selectedClass) {
-      showToast("Silakan pilih kelas terlebih dahulu.", "error");
+      showToast("Silakan pilih ruangan terlebih dahulu.", "error");
       return;
     }
     setIsScanning(false);
@@ -116,7 +116,7 @@ export default function StudentLobby({
               Masuk Ruang Ujian
             </h2>
             <p className="text-sm text-slate-500 mt-0.5">
-              Pindai QR Code dan pilih kelas untuk memuat soal ujian.
+              Pindai QR Code dan pilih ruangan untuk memuat soal ujian.
             </p>
           </div>
         </div>
@@ -131,7 +131,7 @@ export default function StudentLobby({
                     QR Code Berhasil Terbaca!
                   </p>
                   <p className="text-xs text-emerald-700 leading-relaxed">
-                    Pilih kelas Anda di bawah, lalu tekan{" "}
+                    Pilih ruangan Anda di bawah, lalu tekan{" "}
                     <strong>Mulai Ujian</strong>.
                   </p>
                 </div>
@@ -180,17 +180,17 @@ export default function StudentLobby({
 
           <div>
             <label className="block text-xs font-bold text-cream-900 uppercase tracking-wider mb-1.5">
-              Pilih Kelas <span className="text-rose-500">*</span>
+              Pilih ruangan <span className="text-rose-500">*</span>
             </label>
             <select
               value={selectedClass}
               onChange={(e) => setSelectedClass(e.target.value)}
               className="w-full px-4 py-3 rounded-xl border border-cream-200 bg-cream-50/50 text-sm font-medium text-cream-900 focus:outline-none focus:ring-2 focus:ring-cream-600 focus:bg-surface transition-all"
             >
-              <option value="">-- Pilih Kelas Anda --</option>
+              <option value="">-- Pilih Ruangan Anda --</option>
               {ALL_CLASSES.map((cls) => (
                 <option key={cls} value={cls}>
-                  Kelas {cls}
+                  Ruangan {cls}
                 </option>
               ))}
             </select>
