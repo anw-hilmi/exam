@@ -1,3 +1,4 @@
+// === QrScannerBox.jsx ===
 import { useEffect, useRef } from "react";
 
 export default function QrScannerBox({
@@ -19,7 +20,7 @@ export default function QrScannerBox({
     html5QrCode
       .start(
         { facingMode: "environment" },
-        { fps: 10, qrbox: { width: 210, height: 210 } },
+        { fps: 10, qrbox: { width: 200, height: 200 } },
         (decodedText) => {
           if (isMounted) {
             onScanSuccess(decodedText);
@@ -45,12 +46,12 @@ export default function QrScannerBox({
   }, [elementId, scannerReady, onScanSuccess, onScanError]);
 
   return (
-    <div className="p-3 bg-cream-50 rounded-2xl border border-cream-200 mt-3 shadow-xs">
+    <div className="p-2.5 sm:p-3 bg-cream-50 rounded-2xl border border-cream-200 mt-3 shadow-xs">
       <div
         id={elementId}
-        className="w-full overflow-hidden rounded-xl bg-cream-900 [&_video]:rounded-xl [&_video]:object-cover"
+        className="w-full max-w-xs mx-auto overflow-hidden rounded-xl bg-cream-900 [&_video]:w-full [&_video]:rounded-xl [&_video]:object-cover"
       />
-      <p className="text-xs font-medium text-cream-800 text-center mt-2.5">
+      <p className="text-[11px] sm:text-xs font-medium text-cream-800 text-center mt-2.5 leading-snug">
         {helperText}
       </p>
     </div>

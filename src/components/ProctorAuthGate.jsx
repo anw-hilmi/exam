@@ -1,3 +1,4 @@
+// === ProctorAuthGate.jsx ===
 import { useState } from "react";
 import { ShieldAlert } from "lucide-react";
 import {
@@ -24,27 +25,31 @@ export default function ProctorAuthGate({
   };
 
   return (
-    <div className="max-w-md mx-auto">
-      <div className="bg-surface rounded-2xl border border-cream-200 shadow-sm p-6 sm:p-7 space-y-5">
+    <div className="max-w-md mx-auto px-1 sm:px-0">
+      <div className="bg-surface rounded-2xl border border-cream-200 shadow-sm p-5 sm:p-7 space-y-5">
         <div className="text-center space-y-2">
           <div className="w-12 h-12 rounded-2xl bg-cream-100 border border-cream-200 text-cream-700 flex items-center justify-center mx-auto">
             <ShieldAlert className="w-6 h-6" />
           </div>
-          <h2 className="text-lg font-bold text-cream-900">
+          <h2 className="text-base sm:text-lg font-bold text-cream-900">
             Portal Khusus Pengawas
           </h2>
           <p className="text-xs text-slate-500 leading-relaxed">
             Masukkan kode akses guru atau pengawas untuk membuat QR Code dan
-            tautan ujian.
+            memantau peserta ujian.
           </p>
         </div>
 
         <form onSubmit={handleLogin} className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-cream-800 uppercase tracking-wider mb-1.5">
+            <label
+              htmlFor="proctor-code"
+              className="block text-xs font-semibold text-cream-800 uppercase tracking-wider mb-1.5"
+            >
               Kode Akses Pengawas
             </label>
             <input
+              id="proctor-code"
               type="password"
               autoFocus
               value={passwordInput}
@@ -56,7 +61,7 @@ export default function ProctorAuthGate({
 
           <button
             type="submit"
-            className="w-full py-3 px-4 rounded-xl bg-cream-700 hover:bg-cream-800 text-white font-bold text-sm shadow-sm shadow-cream-200 transition-all"
+            className="w-full py-3 px-4 rounded-xl bg-cream-700 hover:bg-cream-800 text-white font-bold text-xs sm:text-sm shadow-sm shadow-cream-200 transition-all"
           >
             Buka Portal Pengawas
           </button>

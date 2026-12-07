@@ -1,3 +1,4 @@
+// === QrCodeDisplay.jsx ===
 import { useRef } from "react";
 import { QRCodeCanvas } from "qrcode.react";
 import { Download } from "lucide-react";
@@ -25,10 +26,10 @@ export default function QrCodeDisplay({
   if (!value) return null;
 
   return (
-    <div className="space-y-2.5">
+    <div className="space-y-3">
       <div
         ref={containerRef}
-        className="bg-surface p-3 rounded-xl inline-block border border-cream-200 shadow-xs"
+        className="bg-surface p-3 rounded-xl inline-block border border-cream-200 shadow-xs max-w-full"
       >
         <QRCodeCanvas
           value={value}
@@ -36,7 +37,7 @@ export default function QrCodeDisplay({
           fgColor={darkColor || "#3d2814"}
           bgColor="#ffffff"
           level="L"
-          className="mx-auto rounded-lg"
+          className="mx-auto rounded-lg max-w-full h-auto"
         />
       </div>
       <div>
@@ -47,8 +48,8 @@ export default function QrCodeDisplay({
             buttonColorClass || "text-cream-700 hover:text-cream-900"
           }`}
         >
-          <Download className="w-3.5 h-3.5" />
-          Simpan Gambar QR
+          <Download className="w-3.5 h-3.5 shrink-0" />
+          <span>Simpan Gambar QR</span>
         </button>
       </div>
     </div>
