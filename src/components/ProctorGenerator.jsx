@@ -8,7 +8,7 @@ import {
   X,
   Users,
 } from "lucide-react";
-import { ref, onValue } from "firebase/database";
+import { ref, onValue, goOnline } from "firebase/database";
 import {
   db1,
   db2,
@@ -19,28 +19,11 @@ import {
 import QrCodeDisplay from "./QrCodeDisplay";
 import { normalizeGoogleFormUrl, copyToClipboard } from "../utils/examHelpers";
 
-const PROCTOR_DRAFT_KEY = "examguard_proctor_draft_url_v1";
-
 export default function ProctorGenerator({ onLogout, showToast }) {
-  const [rawUrl, setRawUrl] = useState(() => {
-    try {
-      return localStorage.getItem(PROCTOR_DRAFT_KEY) || "";
-    } catch {
-      return "";
-    }
-  });
+  const [rawUrl, setRawUrl] = useState("");
   const [generatedData, setGeneratedData] = useState(null);
   const [copiedLink, setCopiedLink] = useState(false);
   const [classStats, setClassStats] = useState({});
-
-  // Simpan otomatis draf URL Google Form ke localStorage
-  useEffect(() => {
-    try {
-      localStorage.setItem(PROCTOR_DRAFT_KEY, rawUrl);
-    } catch {
-      // Abaikan
-    }
-  }, [rawUrl]);
 
   useEffect(() => {
     const parseStats = (data, classList) => {
@@ -72,9 +55,19 @@ export default function ProctorGenerator({ onLogout, showToast }) {
       }));
     });
 
+    // Pastikan koneksi WebSocket Firebase langsung aktif kembali saat tab dibuka
+    const handleVisibility = () => {
+      if (document.visibilityState === "visible") {
+        goOnline(db1);
+        goOnline(db2);
+      }
+    };
+    document.addEventListener("visibilitychange", handleVisibility);
+
     return () => {
       unsub1();
       unsub2();
+      document.removeEventListener("visibilitychange", handleVisibility);
     };
   }, []);
 
@@ -125,11 +118,6 @@ export default function ProctorGenerator({ onLogout, showToast }) {
   const handleClearInput = () => {
     setRawUrl("");
     setGeneratedData(null);
-    try {
-      localStorage.removeItem(PROCTOR_DRAFT_KEY);
-    } catch {
-      // Abaikan
-    }
   };
 
   const handleCopyShareLink = () => {

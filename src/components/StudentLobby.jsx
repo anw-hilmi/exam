@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef, useEffect } from "react";
+import { useState, useCallback, useRef } from "react";
 import {
   GraduationCap,
   QrCode,
@@ -10,8 +10,6 @@ import {
 } from "lucide-react";
 import QrScannerBox from "./QrScannerBox";
 import { ALL_CLASSES } from "../utils/firebase";
-
-const LOBBY_STORAGE_KEY = "examguard_student_lobby_v1";
 
 export default function StudentLobby({
   formUrl,
@@ -25,34 +23,6 @@ export default function StudentLobby({
   const [isScanning, setIsScanning] = useState(false);
   const scanLockRef = useRef(false);
 
-  // Pulihkan pilihan ruangan & URL QR dari localStorage saat pertama buka
-  useEffect(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem(LOBBY_STORAGE_KEY) || "{}");
-      if (!selectedClass && saved.selectedClass) {
-        setSelectedClass(saved.selectedClass);
-      }
-      if (!formUrl && saved.formUrl) {
-        setFormUrl(saved.formUrl);
-      }
-    } catch {
-      // Abaikan jika localStorage tidak tersedia
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  // Simpan otomatis ke localStorage setiap kali ruangan atau URL berubah
-  useEffect(() => {
-    try {
-      localStorage.setItem(
-        LOBBY_STORAGE_KEY,
-        JSON.stringify({ selectedClass, formUrl }),
-      );
-    } catch {
-      // Abaikan
-    }
-  }, [selectedClass, formUrl]);
-
   const handleToggleScanner = () => {
     scanLockRef.current = false;
     setIsScanning((prev) => !prev);
@@ -61,14 +31,6 @@ export default function StudentLobby({
   const handleResetScan = () => {
     scanLockRef.current = false;
     setFormUrl("");
-    try {
-      localStorage.setItem(
-        LOBBY_STORAGE_KEY,
-        JSON.stringify({ selectedClass, formUrl: "" }),
-      );
-    } catch {
-      // Abaikan
-    }
     setIsScanning(true);
   };
 
@@ -175,7 +137,7 @@ export default function StudentLobby({
                       Lembar Soal Siap
                     </p>
                     <p className="text-[11px] sm:text-xs text-emerald-700 leading-relaxed">
-                      QR Code berhasil terbaca dan tersimpan.
+                      QR Code berhasil terbaca.
                     </p>
                   </div>
                 </div>
