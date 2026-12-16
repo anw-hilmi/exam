@@ -14,7 +14,7 @@ export default function Navbar({ isProctorRoute, onNavigateStudent }) {
           </div>
           <div className="min-w-0">
             <h1 className="font-bold text-cream-900 text-sm sm:text-lg leading-tight truncate">
-              ExamGuard Web
+              Exam Guard
             </h1>
             <p className="text-[11px] text-cream-600 font-medium truncate">
               {isProctorRoute

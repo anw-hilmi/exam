@@ -25,8 +25,8 @@ export default defineConfig({
         ],
       },
       manifest: {
-        name: "ExamGuard Web",
-        short_name: "ExamGuard",
+        name: "Exam Guard",
+        short_name: "Exam Guard",
         description: "Sistem Pengawas Ujian Berbasis Web",
         theme_color: "#fdfbf7",
         background_color: "#fdfbf7",
